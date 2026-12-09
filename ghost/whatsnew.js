@@ -9,6 +9,14 @@
 //   - If a build ships several versions at once (e.g. 1.15.0 inside 1.16.0), put the bullets of all of them
 //     in the newest entry.
 window.GHOST_WHATS_NEW = {
+  "1.19.10": {
+    items: [
+      { t: "Photos in group chats now always show the photo your friend actually sent, never one of your own." },
+      { t: "Midnight Glass adds floating chat controls, a roomy two-row composer and Telegram-style bubbles. Your current theme stays the same.", how: "Settings > Appearance > Midnight Glass" },
+      { t: "Your message time setting, pinned messages, read indicators and Ghost contact badges still work with the new look." },
+      { t: "TikTok messaging uses matching Midnight Glass materials without changing its controls." },
+    ],
+  },
   "1.19.9": {
     items: [
       { t: "Midnight Glass adds floating chat controls, a roomy two-row composer and Telegram-style bubbles. Your current theme stays the same.", how: "Settings > Appearance > Midnight Glass" },

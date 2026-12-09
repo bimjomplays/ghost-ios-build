@@ -16,6 +16,16 @@ GLASS_GENERATED_INFO_DIGEST = '4fbee009b7bf091076a891913cd503b9743dddcede7745c7b
 # the scoped Glass candidate; tooling/CI may change without changing that app.
 GLASS_POLICY = 'owner-accepted-glass-1.19.9-timing-2026-10-31'
 GLASS_APP_DIGEST = '6d1ed02e550fd9e561cbfc306d693adb0c304e8f5b7b5e9720ad05bba31facc8'
+# Second, separately owner-authorized release (2026-12-08):
+# the 1.19.9 Glass app plus the group-photo fix, pinned to its exact app bytes.
+PHOTO_POLICY = 'owner-accepted-group-photo-1.19.10-timing-2026-12-08'
+PHOTO_APP_DIGEST = '75d1dfece7a1cf046fcec908a3bc72d6190119b9d43c6da93c0868d8d2747e4c'
+PHOTO_GENERATED_INFO_DIGEST = '0b94bd6f7a4aa4213bfc6b56f38820a4ff75a49b0f8ab3f7d10c684003addb14'
+# Exactly one policy per marketing version; any other version keeps the default no-red rule.
+OWNER_TIMING = {
+    '1.19.9': {'policy': GLASS_POLICY, 'app': GLASS_APP_DIGEST, 'info': GLASS_GENERATED_INFO_DIGEST},
+    '1.19.10': {'policy': PHOTO_POLICY, 'app': PHOTO_APP_DIGEST, 'info': PHOTO_GENERATED_INFO_DIGEST},
+}
 TIMING_CHECK = 'no scripted-scroll frame gap > 50ms'
 BASE_FILES = 'build-userscripts.py presence.js snap-clean.js gifs-find.js userscripts-adapter.js background.js glass.css mobile.css glass.js gifs-show.js gif-picker.js gif-anim.js'.split()
 GHOST_FILES = 'retention.js bridge.js network.js games.js snapfx.js whatsnew.js ui.js ui.css tiktok-page.js tiktok-dm-page.js tiktok-video-page.js'.split()
@@ -32,7 +42,21 @@ class UniquePlist(dict):
         super().__setitem__(key, value)
 
 
-def application_digest(root):
+def owner_policy(version):
+    if not isinstance(version, str) or version not in OWNER_TIMING:
+        raise ValueError('no owner timing policy for this version')
+    return OWNER_TIMING[version]
+
+
+def marketing_version(root):
+    found = re.search(r'CFBundleShortVersionString: "(\d+\.\d+\.\d+)"', (root / 'ios/project.yml').read_text())
+    if not found:
+        raise ValueError('missing real X.Y.Z marketing version')
+    return found[1]
+
+
+def application_digest(root, version='1.19.9'):
+    info_digest = owner_policy(version)['info']
     h = hashlib.sha256()
     for f in sorted(root.rglob('*')):
         rel = f.relative_to(root).as_posix()
@@ -46,26 +70,31 @@ def application_digest(root):
             if f.is_file():
                 if rel == 'ios/Sources/Info.plist':
                     try:
-                        valid = json_digest(plistlib.loads(f.read_bytes(), dict_type=UniquePlist)) == GLASS_GENERATED_INFO_DIGEST
+                        valid = json_digest(plistlib.loads(f.read_bytes(), dict_type=UniquePlist)) == info_digest
                     except (ValueError, TypeError, plistlib.InvalidFileException):
                         valid = False
                     if not valid:
-                        raise ValueError('unexpected generated Info.plist for the exact Glass-only application')
+                        raise ValueError('unexpected generated Info.plist for the exact owner-pinned application')
                     continue
                 h.update(rel.encode() + b'\0' + f.read_bytes())
     return h.hexdigest()
 
 
+def owner_scope(root, version):
+    if application_digest(root, version) != owner_policy(version)['app']:
+        raise ValueError(f'timing exception is only for the exact owner-pinned {version} application')
+
+
 def glass_scope(root):
-    if application_digest(root) != GLASS_APP_DIGEST:
-        raise ValueError('timing exception is only for the exact Glass-only 1.19.9 application')
+    owner_scope(root, '1.19.9')
 
 
 def deferred_shape(d, version):
     required = {'policy', 'status', 'application_digest', 'run_id', 'evidence_digest', 'failures'}
-    if (not isinstance(d, dict) or set(d) != required or version != '1.19.9'
-            or d['policy'] != GLASS_POLICY or d['status'] != 'OWNER_ACCEPTED_DEFERRED'
-            or d['application_digest'] != GLASS_APP_DIGEST
+    policy = OWNER_TIMING.get(version) if isinstance(version, str) else None
+    if (not isinstance(d, dict) or set(d) != required or policy is None
+            or d['policy'] != policy['policy'] or d['status'] != 'OWNER_ACCEPTED_DEFERRED'
+            or d['application_digest'] != policy['app']
             or not isinstance(d['run_id'], str) or not re.fullmatch('[0-9a-f]{32}', d['run_id'])
             or not isinstance(d['evidence_digest'], str) or not re.fullmatch('[0-9a-f]{64}', d['evidence_digest'])
             or not isinstance(d['failures'], list) or not 1 <= len(d['failures']) <= 2):
@@ -139,8 +168,9 @@ def validate(root):
     if r['mode'] != 'quick' and r.get('full_gate_results') != 44:
         raise ValueError('missing complete full gate evidence')
     if 'deferred_timing' in r:
-        glass_scope(root)
-        timing_metadata(r, '1.19.9')
+        version = marketing_version(root)
+        owner_scope(root, version)
+        timing_metadata(r, version)
     return r
 
 

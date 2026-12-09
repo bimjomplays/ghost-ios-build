@@ -130,7 +130,7 @@ def release_evidence(root, version, number, require_build=False):
     request = json.loads(request_path.read_text())
     timing = PUBLIC['timing_metadata'](request, version)
     if timing:
-        PUBLIC['glass_scope'](root)
+        PUBLIC['owner_scope'](root, version)
     build_path = root / 'build-receipt.json'
     if require_build or timing or build_path.exists():
         if request.get('mode') != 'release' or not build_path.is_file() or build_path.is_symlink():

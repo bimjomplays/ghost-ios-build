@@ -116,6 +116,9 @@ jobs:
               for name in ['ghost-ui.js', 'ghost-bridge.js', 'hooks.js', 'ui.js', 'settings.js']:
                   assert (app / name).stat().st_size > 0, name
               results.append(kind)
+          if 'deferred_timing' in request:
+              # Same generated tree as the later release upload: catch an app-pin/Info.plist mismatch before upload.
+              public['owner_scope'](pathlib.Path('.'), version)
           receipt = public['build_receipt'](request, version, os.environ['BUILD_NUMBER'], results)
           pathlib.Path('build-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
           PY

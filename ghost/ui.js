@@ -754,7 +754,7 @@
     // chat, replay the "new message" pop and scroll - the jumping in group chats (device, 2026-09-27). Now:
     // nothing changed -> nothing; new messages at the end -> the normal arrival; anything else (reactions,
     // opened/saved state) -> repaint in place, scroll untouched.
-    const sig = (list) => list.map((m) => m.id + ":" + (m.reactions ? m.reactions.length : 0) + ":" + (m.saved ? 1 : 0) + (m.opened ? 1 : 0) + ":" + (m.text || "") + ":" + !!m.edited + ":" + (m.seenBy ? m.seenBy.length : 0) + ":" + !!m.retained + ":" + !!m.retainedMedia).join("|");
+    const sig = (list) => list.map((m) => m.id + ":" + (m.reactions ? m.reactions.length : 0) + ":" + (m.saved ? 1 : 0) + (m.opened ? 1 : 0) + ":" + (m.text || "") + ":" + !!m.edited + ":" + (m.seenBy ? m.seenBy.length : 0) + ":" + !!m.retained + ":" + !!m.retainedMedia + ":" + (m.mediaRef || "")).join("|");
     if (prev && sig(prev.messages) === sig(entry.messages) && prev.hasMore === entry.hasMore) return;
     const prevLast = prev && prev.messages.length ? prev.messages[prev.messages.length - 1].id : null;
     const newLast = entry.messages.length ? entry.messages[entry.messages.length - 1].id : null;
@@ -1922,7 +1922,7 @@
       const job = mediaWaiting[k];
       if (job.m.conversationId !== convId) continue;
       mediaWaiting.splice(k, 1);
-      mediaCache.delete(job.m.conversationId + "|" + job.m.id + (job.m.retained ? "|retained" : ""));
+      mediaCache.delete(mediaKeyFor(job.m));
       job.resolve([]);
     }
   }
@@ -2267,7 +2267,7 @@
     const reacts = (m.reactions || []).map((r) => (r.from && r.from.id) + "=" + (r.emoji || "") + (r.intent || "")).join(",");
     const reply = m.replyTo ? (m.replyTo.messageId || "") + ":" + (m.replyTo.text || "") + ":" + ((m.replyTo.from && m.replyTo.from.name) || "") : "";
     const convId = ctx.state.currentConvId;
-    return [m.kind, m.ts, m.text || "", reacts, media, reply, m.saved ? 1 : 0, m.opened ? 1 : 0, m.replayable ? 1 : 0, m.snapSound ? 1 : 0,
+    return [m.kind, m.ts, m.text || "", reacts, media, m.mediaRef || "", reply, m.saved ? 1 : 0, m.opened ? 1 : 0, m.replayable ? 1 : 0, m.snapSound ? 1 : 0,
       (m.onlyInApp ? 1 : 0) + (phoneSnapShownOpened(ctx, m) ? 2 : 0) + (phoneSnapFailed.has((m.conversationId || convId) + "|" + m.id) ? 4 : 0), m.edited ? 1 : 0, m.pending ? 1 : 0, m.failed ? 1 : 0, m.retained ? 1 : 0, m.retainedMedia ? 1 : 0, m.mediaUnavailable ? 1 : 0,
       m.status || "", (m.seenBy || []).join(","), isMe ? 1 : 0, isLast ? 1 : 0, (ctx.conv && ctx.conv.searchQ) || "", convId && isBookmarked(convId, m.id) ? 1 : 0, gnCardSig(ctx, m, isMe), gxStickerSig(ctx, m)].join("\u0001");
   }
@@ -2907,9 +2907,12 @@
       liveBlobUrls.delete(url);
     }
   }
+  // chat + message (+ the retained copy) + which media the message points at (bridge mediaRef, a58): a reference that
+  // arrives or changes later is a new key, so an earlier empty or different answer is never shown for it
+  function mediaKeyFor(m) { return m.conversationId + "|" + m.id + (m.retained ? "|retained" : "") + (m.mediaRef ? "|" + m.mediaRef : ""); }
   function fetchMediaFor(m) {
     if (m.retained && !m.retainedMedia) return Promise.resolve([]);
-    const key = m.conversationId + "|" + m.id + (m.retained ? "|retained" : "");
+    const key = mediaKeyFor(m);
     if (mediaCache.has(key)) return mediaCache.get(key);
     const p = new Promise((resolve) => mediaWaiting.push({ m, resolve, ctx: mediaCtxRef }));
     mediaCache.set(key, p);
@@ -2936,12 +2939,12 @@
         .then((list) => {
           if (list.length && job.ctx && job.ctx.state.currentConvId !== m.conversationId && !(job.ctx.conv && job.ctx.conv.peekId === m.conversationId)) {
             // finished after you left that chat: nothing shows it, so don't keep it (see dropQueuedMedia)
-            mediaCache.delete(m.conversationId + "|" + m.id + (m.retained ? "|retained" : "")); resolve([]); return;
+            mediaCache.delete(mediaKeyFor(m)); resolve([]); return;
           }
           if (list.length) { resolve(list); return; }
           const tries = job.tries || 0;
           if (tries < MEDIA_RETRY_MS.length) setTimeout(() => { job.tries = tries + 1; mediaWaiting.push(job); pumpMedia(); }, MEDIA_RETRY_MS[tries]);
-          else { mediaCache.delete(m.conversationId + "|" + m.id); resolve([]); }
+          else { mediaCache.delete(mediaKeyFor(m)); resolve([]); }
         })
         .finally(() => { mediaActive--; pumpMedia(); });
     }
