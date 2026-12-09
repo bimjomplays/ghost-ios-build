@@ -1,37 +1,37 @@
 {
   "schema": 1,
   "mode": "release",
-  "linux_checks": 965,
+  "linux_checks": 1014,
   "full_gate_results": 44,
   "no_at_bridge": true,
   "deferred_timing": {
-    "policy": "owner-accepted-glass-1.19.9-timing-2026-10-31",
+    "policy": "owner-accepted-group-photo-1.19.10-timing-2026-12-08",
     "status": "OWNER_ACCEPTED_DEFERRED",
-    "application_digest": "6d1ed02e550fd9e561cbfc306d693adb0c304e8f5b7b5e9720ad05bba31facc8",
-    "run_id": "be43eaf9544a48cd844a3e3534bce5aa",
-    "evidence_digest": "0dca0a7126a7843c656fdd08cd4841468c6c8485305d579220367e036b7daf48",
+    "application_digest": "75d1dfece7a1cf046fcec908a3bc72d6190119b9d43c6da93c0868d8d2747e4c",
+    "run_id": "f370a2f050e4401483fd85e1c2c44155",
+    "evidence_digest": "cd2c7b21ef7883f029d16e7444198961b965c82b627b362493d0482567c8633d",
     "failures": [
       {
         "case": "s1",
         "scale": 1,
         "check": "no scripted-scroll frame gap > 50ms",
-        "frames": 2904,
-        "over_budget": 90,
-        "max_gap_ms": 141,
-        "log_sha256": "5a32995cca4f66cfa68c2c5aec6d7888dceccd59c22ba35dcfe8e57fd63942fc",
-        "result_sha256": "1411b4ed44ced104cf17947e45702531282ad3770b82116c778b1e8bebffcb81"
+        "frames": 2891,
+        "over_budget": 10,
+        "max_gap_ms": 59,
+        "log_sha256": "c78aa44689d2507731161af2eaeb534bbb3b99761a64d305f96a88008dda8915",
+        "result_sha256": "8041c3f86ccfce2515da4ae535899502d0310894c91de278f8fe455ffa9cf40f"
       },
       {
         "case": "s08",
         "scale": 0.8,
         "check": "no scripted-scroll frame gap > 50ms",
-        "frames": 2876,
-        "over_budget": 111,
-        "max_gap_ms": 127,
-        "log_sha256": "66fb80e03bdadacb6908021577b950a413318b85e9b5ceb142f36c6aafb25a45",
-        "result_sha256": "947bda40e1347d7d98770f67d837f9587afdb587986b49f115f593b23d3c736e"
+        "frames": 2919,
+        "over_budget": 26,
+        "max_gap_ms": 68,
+        "log_sha256": "b38ca358c745d4cbab84f69c16ef12d7b84d0df92d380bc8539809b425fdb9ab",
+        "result_sha256": "27719b3a0bf1f97dc0296152d24998a4d4d4a05f6d5f6a5bceb26c892208d3b2"
       }
     ]
   },
-  "digest": "04643a50b2e11478f96d27250a615c29ce8cd54d72b82a7cf92911cd8505df9b"
+  "digest": "10dece0737431b0db3a2059034da47dfa3f265223aaae7ead9d88a9b612976ac"
 }

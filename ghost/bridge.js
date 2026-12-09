@@ -730,14 +730,45 @@
   // localCacheKey:e.mediaReferenceKey,mediaType:e.mediaType})}`). Reimplemented here (not called from the bundle)
   // because it's a pure field rename with no crypto/protobuf-default behaviour the resolver actually depends on -
   // device-verified: the resolver only reads resolvedUrl/contentObject/localCacheKey off the object we hand it.
+  // Except localCacheKey (a58, wrong photos in a group chat): the resolver reads a localCacheKey from Snapchat's
+  // page-wide registry of media YOU sent from this page this session (module 28142: keys "1", "2", ... read with
+  // parseInt), and only when the reference has no contentObject. A reference that came from the server carries the
+  // SENDER's mediaReferenceKey - never an id in this page's registry (Snapchat Web's own sender writes
+  // mediaReferenceKey:"" on every remote reference, main.js `wi(...)`) - so a friend's photo whose content object
+  // wasn't there yet resolved to one of your own earlier photos instead of loading. Without it the resolver
+  // rejects the reference ("No content object and no localCacheKey"), the photo stays Loading and is asked
+  // for again (ui.js MEDIA_RETRY_MS, and the message's mediaRef changes once Snapchat fills the reference in).
   function mediaReferenceFromRaw(ref) {
     if (!ref) return null;
+    if (ref.mediaReferenceKey && !(ref.contentObject && ref.contentObject.length)) noteForeignKey(ref.mediaReferenceKey);
     return {
       mediaListId: ref.mediaListId != null ? String(ref.mediaListId) : "0",
       contentObject: ref.contentObject,
-      localCacheKey: ref.mediaReferenceKey,
       mediaType: ref.mediaType,
     };
+  }
+  // Structure only, never the key itself: lets a phone trail show whether this case happens (a58).
+  const foreignKeyShapes = new Set();
+  function noteForeignKey(key) {
+    const s = String(key), shape = (/^\d+$/.test(s) ? "digits" : /^\d/.test(s) ? "digit-led" : "other") + ":" + Math.min(s.length, 64);
+    if (foreignKeyShapes.has(shape) || foreignKeyShapes.size > 20) return;
+    foreignKeyShapes.add(shape);
+    trail("media-ref", "reference without content object carried a sender key (" + shape + "); not read from this page's own-sends registry", "error");
+  }
+  // Which media a message points at, as a short fingerprint of its references' content objects (a58): the UI keys its
+  // media cache and bubble reuse on it, so a photo whose reference arrives or changes after it was first asked for is
+  // loaded again instead of keeping the earlier (empty or different) answer. No bytes or ids leave the page.
+  function mediaRefOf(mc) {
+    const rmrs = mc && mc.remoteMediaReferences;
+    if (!rmrs || !rmrs.length) return undefined;
+    let h = 0x811c9dc5, n = 0;
+    for (const r of rmrs) for (const x of (r && r.mediaReferences) || []) {
+      const co = x && x.contentObject;
+      h = Math.imul(h ^ (0x100 + (co ? co.length : 0)), 16777619);
+      if (co && typeof co.length === "number") for (let i = 0; i < co.length; i++) h = Math.imul(h ^ (co[i] & 255), 16777619);
+      n++;
+    }
+    return n + "." + (h >>> 0).toString(36);
   }
 
   // Mirrors Snapchat's own snapdoc -> mediaInfos builder (module search "snapdoc_media_missing_list_id"): for each
@@ -1032,6 +1063,7 @@
       deleted: kase === "statusMessage" && c.statusMessage && c.statusMessage.status && c.statusMessage.status.$case === "messageErase" || undefined,
       text: text || (kind === "unknown" && kase ? "[" + kase + "]" : text),
       media, // chat photos/videos: download/decrypt goes through Snapchat's media manager - next step
+      mediaRef: mediaRefOf(mc),
       replyTo: mc.quotedMessage ? safe("quoted", () => {
         const q = mc.quotedMessage.content || mc.quotedMessage;
         const qd = decodeContent(q);
