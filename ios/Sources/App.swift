@@ -93,6 +93,28 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     private let world = WKContentWorld.world(name: "darkmobile")
     private var reduceTransparencyScript: WKUserScript?
+    /// Prototype a71: the fixed chrome in Apple's real Liquid Glass (NativeGlass.swift), iOS 26+ only. The launch
+    /// argument / default "nativeGlass" NO keeps the CSS glass (the side-by-side comparison build does that).
+    private var glassChrome: UIView?
+    private static var nativeGlassAvailable: Bool {
+        guard ghostMode, #available(iOS 26.0, *) else { return false }
+        // (a launch argument "-nativeGlass NO" arrives as the string "NO": bool(forKey:) reads both)
+        return UserDefaults.standard.object(forKey: "nativeGlass") == nil || UserDefaults.standard.bool(forKey: "nativeGlass")
+    }
+    private static var nativeGlassOn: Bool { nativeGlassAvailable && !UIAccessibility.isReduceTransparencyEnabled }
+    private static var accessibilitySource: String {
+        "window.__ghostReduceTransparency = \(UIAccessibility.isReduceTransparencyEnabled); window.__ghostNativeGlass = \(nativeGlassOn);"
+    }
+    /// Simulator only (the a71 CI screenshots): launched with -ghostDemo YES and built with ghost-demo.js (CI writes it;
+    /// never in the repo's Resources or a phone build), Ghost runs on the rig's mock bridge with the v6 fixture instead
+    /// of Snapchat Web: no sign-in, no network.
+    private static var demoMode: Bool {
+        #if targetEnvironment(simulator)
+        return ghostMode && UserDefaults.standard.bool(forKey: "ghostDemo") && Bundle.main.url(forResource: "ghost-demo", withExtension: "js") != nil
+        #else
+        return false
+        #endif
+    }
     /// A dltnpghost:// link (notification pairing, "open this chat") waiting for ui.js: it asks with "takeOpenURL"
     /// when it starts, and is told directly when it's already running. Only the Ghost scheme, only two short shapes.
     private var pendingOpenURL: String?
@@ -191,7 +213,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             return
         }
         guard Self.ghostMode, let web = webView else { return }
-        let source = "window.__ghostReduceTransparency = \(UIAccessibility.isReduceTransparencyEnabled);"
+        let source = Self.accessibilitySource
         if let previous = reduceTransparencyScript, previous.source != source {
             // Refresh only our document-start signal, retaining every other script and its injection order.
             let replacement = WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world)
@@ -201,7 +223,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             updated.forEach { controller.addUserScript($0) }
             reduceTransparencyScript = replacement
         }
-        web.evaluateJavaScript(source + " dispatchEvent(new Event('ghostReduceTransparency'));", in: nil, in: world)
+        web.evaluateJavaScript(source + " dispatchEvent(new Event('ghostReduceTransparency')); dispatchEvent(new Event('ghostNativeGlass'));", in: nil, in: world)
+        if !Self.nativeGlassOn, #available(iOS 26.0, *) { (glassChrome as? GhostGlassChrome)?.hideAll() }
     }
     @objc private func updateShield() {
         let on = SettingsStore.shared.bool("privacyShield")
@@ -266,6 +289,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         super.viewDidLoad()
         view.backgroundColor = Self.background
 
+        if Self.demoMode, let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+            UserDefaults.standard.set("\"\(version)\"", forKey: "gm.ghostWhatsNewSeen") // the demo starts on the inbox, not What's New
+        }
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -287,7 +313,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                                            forMainFrameOnly: true, in: .page))
         scripts.addUserScript(WKUserScript(source: Self.resource("hooks"), injectionTime: .atDocumentStart,
                                            forMainFrameOnly: true, in: .page))
-        if Self.ghostMode { // reaches Snapchat's own app state before Snapchat's scripts run
+        if Self.ghostMode && !Self.demoMode { // reaches Snapchat's own app state before Snapchat's scripts run
             scripts.addUserScript(WKUserScript(source: Self.resource("ghost-bridge"), injectionTime: .atDocumentStart,
                                                forMainFrameOnly: true, in: .page))
         }
@@ -302,11 +328,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             // Ghost: only the plumbing + the new UI (no Snapchat restyling at all). __ghostScale lets the UI undo the
             // page scale, so 1 CSS px of Ghost = 1 point on the phone.
             worldScripts = ["window.__dgSettingsInit = \(SettingsStore.shared.mergedJSON); window.__ghostScale = \(Double(Self.appScale)); window.__ghostApp = \(Self.appInfoJSON);"]
-            let accessibility = WKUserScript(source: "window.__ghostReduceTransparency = \(UIAccessibility.isReduceTransparencyEnabled);",
+            let accessibility = WKUserScript(source: Self.accessibilitySource,
                                              injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world)
             reduceTransparencyScript = accessibility
             scripts.addUserScript(accessibility)
-            worldScripts += ["gm-shim", "settings", "bridge", "perf", "ghost-ui"].map { Self.resource($0) }
+            worldScripts += (Self.demoMode ? ["gm-shim", "settings", "bridge", "perf", "ghost-demo", "ghost-ui"] : ["gm-shim", "settings", "bridge", "perf", "ghost-ui"]).map { Self.resource($0) }
         } else {
             worldScripts = ["window.__dgSettingsInit = \(SettingsStore.shared.mergedJSON);"]
             worldScripts += ["gm-shim", "settings", "ui", "bridge", "theme", "textscale", "header", "appmenu", "stories", "camera", "fit", "touch", "chat", "gestures", "qol", "perf", "streaks"].map { Self.resource($0) }
@@ -364,6 +390,15 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         webView.scrollView.delegate = self
         view.addSubview(webView)
+        #if targetEnvironment(simulator)
+        // the simulator demo dictates the fixture clip (tools/sim-demo, ghost-notify/tests/fixtures/dictation-hello.m4a)
+        if Self.demoMode { GhostDictation.shared.demoClip = Bundle.main.url(forResource: "dictation-hello", withExtension: "m4a") }
+        #endif
+        if Self.nativeGlassAvailable, #available(iOS 26.0, *) {
+            let chrome = GhostGlassChrome(webView: webView) { [weak self] js in self?.webView?.ghostEval(js) }
+            view.addSubview(chrome)
+            glassChrome = chrome
+        }
         topTapView.backgroundColor = .clear
         topTapView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(scrollToTopTapped)))
         view.addSubview(topTapView)
@@ -424,6 +459,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// Troubleshooting log that survives page loads: Documents/trail.txt (last 300 lines).
     private var trailLines: [String] = []
     private func trail(_ text: String) {
+        if Self.demoMode { NSLog("GHOSTTRAIL %@", text) } // (simulator demo only: the CI device log keeps it)
         let time = String(format: "%.2f", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 10000))
         trailLines.append("\(time) \(text)")
         if trailLines.count > 300 { trailLines.removeFirst(trailLines.count - 300) }
@@ -534,6 +570,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             trail("NATIVE bar \(showBar) inApp \(inApp) chat \(chatOpen) stories \(storiesOpen) camera \(cameraOpen) kb \(keyboardOverlap)")
         }
         topTapView.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: insets.top)
+        glassChrome?.frame = view.bounds
         closeStoriesButton.isHidden = Self.ghostMode || !cameraOpen || previewOpen // stories: Snapchat's own X (top right) and the edge swipe close them
         // camera: top left (Snapchat's own menu sits top right); stories: top right
         closeStoriesButton.frame = CGRect(x: cameraOpen ? 12 : view.bounds.width - 56, y: insets.top + 8, width: 44, height: 44)
@@ -568,7 +605,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if launchCover.superview != nil { launchCover.frame = webView.frame }
         if !loaded, area.width > 0, area.height > 0 {
             loaded = true
-            webView.load(URLRequest(url: Self.home))
+            if Self.demoMode {
+                webView.loadHTMLString("<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"></head><body style=\"background:#000\"></body></html>", baseURL: Self.home)
+            } else {
+                webView.load(URLRequest(url: Self.home))
+            }
             if launchCover.superview != nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.checkLaunchCover() } }
         } else if loaded {
             webView.evaluateJavaScript("dispatchEvent(new Event('resize'))", completionHandler: nil)
@@ -627,6 +668,33 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     // Keyboard: the page is a fixed full-height layout, so instead of letting WebKit scroll it (which, in
     // this scaled web view, pushed the content off the top), the web view itself ends at the keyboard and
     // Snapchat lays out in the space that's left - the message box sits right on top of the keyboard.
+    /// The CSS composer's dictation: the same recorder and transcribers as the native mic; the state goes to ui.js
+    /// (window.__ghostDictation.update) and the words come back with "result".
+    private var dictationObserver: UUID?
+    private func dictate(_ phase: String, draft: String) {
+        let d = GhostDictation.shared
+        if dictationObserver == nil {
+            dictationObserver = d.observe { [weak self] in
+                let state: [String: Any] = ["phase": d.phase.rawValue, "elapsed": Int(d.elapsed),
+                                            "levels": d.levels.suffix(48).map { Double(($0 * 100).rounded()) / 100 }, "note": d.note ?? NSNull()]
+                guard let data = try? JSONSerialization.data(withJSONObject: state), let json = String(data: data, encoding: .utf8) else { return }
+                self?.webView?.ghostEval("window.__ghostDictation && window.__ghostDictation.update(\(json))")
+            }
+        }
+        switch phase {
+        case "start": d.prepareHaptics(); Task { await d.start() }
+        case "cancel": d.cancel()
+        case "stop":
+            Task { @MainActor [weak self] in
+                guard let t = await d.finish() else { return }
+                guard let data = try? JSONSerialization.data(withJSONObject: ["text": GhostVoiceMath.merge(draft, t.text), "said": t.text, "source": t.source.rawValue, "why": t.why ?? ""]),
+                      let json = String(data: data, encoding: .utf8) else { return }
+                self?.webView?.ghostEval("window.__ghostDictation && window.__ghostDictation.result(\(json))")
+            }
+        default: break
+        }
+    }
+
     @objc private func keyboardChanged(_ note: Notification) {
         var overlap: CGFloat = 0
         if note.name != UIResponder.keyboardWillHideNotification,
@@ -818,6 +886,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             return replyHandler(nil, "bad message")
         }
         let defaults = UserDefaults.standard
+        // the simulator demo never reaches the network (ntfy.sh, TikTok, GIF hosts, push)
+        if Self.demoMode, ["gnet", "gnKeys", "gnStream", "tt", "fetch", "pushRegister", "pushInfo"].contains(op) { return replyHandler(nil, "demo") }
         switch op {
         case "get":
             guard let key = body["key"] as? String else { return replyHandler(nil, "no key") }
@@ -1016,6 +1086,32 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             let data = (body["data"] as? String).flatMap { Data(base64Encoded: $0) }
             let thumb = data.flatMap { UIImage(data: $0) }
             storiesButton?.setImage(TabIcons.stories(preview: thumb), for: .normal)
+            replyHandler(true, nil)
+        case "nativeGlass": // prototype a71: where ui.js's (now invisible) chrome is and what it shows
+            if #available(iOS 26.0, *), let chrome = glassChrome as? GhostGlassChrome {
+                chrome.apply(body["state"] as? [String: Any] ?? [:])
+            }
+            replyHandler(true, nil)
+        case "nativeGlassFocus":
+            if #available(iOS 26.0, *), let chrome = glassChrome as? GhostGlassChrome { chrome.focusComposer() }
+            replyHandler(true, nil)
+        case "nativeGlassBlur": // a72: a touch on the thread puts the keyboard away, as in Messages
+            if #available(iOS 26.0, *), let chrome = glassChrome as? GhostGlassChrome { chrome.blurComposer() }
+            replyHandler(true, nil)
+        case "nativeGlassNav": // a72: the screens' slide, sent as ui.js moves them (no poll in between)
+            if #available(iOS 26.0, *), let chrome = glassChrome as? GhostGlassChrome {
+                chrome.setNav(conv: CGFloat((body["conv"] as? NSNumber)?.doubleValue ?? 0), home: CGFloat((body["home"] as? NSNumber)?.doubleValue ?? 0),
+                              ms: (body["ms"] as? NSNumber)?.doubleValue ?? 0)
+            }
+            replyHandler(true, nil)
+        case "voiceRoute": // a72: the owner's PC for dictation (the relay's "voice" control message); off = Apple on-device only
+            if let u = body["url"] as? String, let url = URL(string: u), url.scheme == "https", let host = url.host, !host.isEmpty,
+               let token = body["token"] as? String, token.count == 64, token.allSatisfy(\.isHexDigit) {
+                GhostDictation.shared.route = GhostDictation.Route(url: url, token: token)
+            } else { GhostDictation.shared.route = nil }
+            replyHandler(true, nil)
+        case "dictate": // a72: the mic of the CSS-glass composer (iOS < 26, Reduce Transparency, Native Glass off)
+            dictate(body["phase"] as? String ?? "", draft: body["draft"] as? String ?? "")
             replyHandler(true, nil)
         case "mode":
             storiesOpen = body["stories"] as? Bool ?? false

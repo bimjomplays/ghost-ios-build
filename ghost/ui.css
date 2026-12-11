@@ -3976,3 +3976,1562 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 :host([data-midnight-glass][data-flat-bubbles]) .gh-bubble { --tail-bg: var(--gh-bubble-in-1); }
 :host([data-midnight-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-bubble { --tail-bg: var(--gh-bubble-out-1); }
 :host([data-midnight-glass]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble[data-tail="1"]) { border-bottom-right-radius: 2px; }
+
+/* ===================================================================================================
+   APPLE GLASS (Combined Glass v6 — Ghost's flagship default redesign)
+   - Home: PFP→Settings + centered Chats + round Search & Compose, uniform Apple Glass filter pills
+     (All · Unread · Snaps · Groups), solid #2997FF unviewed story rings (preview + bottom-right PFP),
+     OLED obsidian chat list, floating 5-tab Apple Liquid Glass bottom dock.
+   - Chat: Take 5 floating overlapping-avatar header pill in Apple Glass, Take 1 obsidian bubbles with
+     colored sender names & frosted Snap pills, Snapchat reaction artwork (+ any emoji), Take 6 bottom
+     composer (+ · Message [sticker, camera] · Sapphire Mic/Send) in Apple Liquid Glass.
+   - Desktop (.gd-desktop) and legacy themes stay cleanly isolated; full Reduce Transparency fallback.
+   =================================================================================================== */
+
+/* Hide Apple-Glass-only controls in legacy themes so saved legacy themes keep exact geometry */
+.gh-home-me,
+.gh-home-actions > [data-act="home-search"],
+.gh-home-filters,
+.gh-tab-badge,
+.gh-ag-plus-icon,
+.gh-ag-sticker-icon,
+.gh-ag-video-icon,
+.gh-unseen-mini { display: none; }
+.gh-home-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+
+.gh-set-theme[data-theme="appleGlass"] .gh-set-theme-art {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(41, 151, 255, 0.24), transparent 70%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.03) 50%, transparent);
+}
+
+:host([data-apple-glass]) {
+  --gh-ag-glass-bg: linear-gradient(158deg, rgba(68, 70, 82, 0.60) 0%, rgba(34, 36, 44, 0.56) 52%, rgba(24, 25, 32, 0.66) 100%);
+  --gh-ag-glass-solid: #1c1c20;
+  --gh-ag-glass-rim:
+    inset 0 0.75px 0 rgba(255, 255, 255, 0.34),
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 0.5px rgba(255, 255, 255, 0.10),
+    0 10px 28px rgba(0, 0, 0, 0.52);
+  --gh-ag-dock-bg: linear-gradient(162deg, rgba(56, 58, 70, 0.68) 0%, rgba(26, 27, 34, 0.74) 55%, rgba(18, 19, 24, 0.80) 100%);
+  /* v6 puts its floating chrome a little into the status-bar band on Dynamic Island phones (52 pt with a 62 pt
+     inset); never above 70% of the inset, so notch / Home-button phones keep the clock clear */
+  --gh-ag-top: max(calc(var(--gh-safe-t) - 10px), calc(var(--gh-safe-t) * 0.7));
+  --gh-ag-bottom: max(calc(var(--gh-safe-b) - 12px), 8px);
+  --gh-ag-dock-solid: #16161a;
+  --gh-ag-sheet-bg: rgba(20, 21, 28, 0.94);
+  --gh-ag-blur: none;
+  --gh-ag-dock-blur: none;
+  --gh-ag-sheet-blur: none;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :host([data-apple-glass]) {
+    --gh-ag-blur: blur(28px) saturate(195%);
+    --gh-ag-dock-blur: blur(30px) saturate(200%);
+    --gh-ag-sheet-blur: blur(18px);
+  }
+}
+
+:host([data-apple-glass][data-glass-opaque]) {
+  --gh-ag-glass-bg: var(--gh-ag-glass-solid);
+  --gh-ag-dock-bg: var(--gh-ag-dock-solid);
+  --gh-ag-sheet-bg: #16161a;
+  --gh-ag-blur: none;
+  --gh-ag-dock-blur: none;
+  --gh-ag-sheet-blur: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :host([data-apple-glass]) {
+    --gh-ag-glass-bg: var(--gh-ag-glass-solid);
+    --gh-ag-dock-bg: var(--gh-ag-dock-solid);
+    --gh-ag-sheet-bg: #16161a;
+    --gh-ag-blur: none;
+    --gh-ag-dock-blur: none;
+    --gh-ag-sheet-blur: none;
+  }
+}
+
+/* ---- Home screen (Combined Glass v6) ---------------------------------------------------------------- */
+:host([data-apple-glass]) .gh-screen[data-screen="home"] {
+  background: #000000;
+}
+:host([data-apple-glass]) .gh-home-header {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 74%, rgba(0, 0, 0, 0.0) 100%);
+  border-bottom: 0;
+  padding-top: var(--gh-ag-top);
+  padding-bottom: 6px;
+}
+:host([data-apple-glass]) .gh-home-nav-row {
+  position: relative;
+  height: 48px;
+  padding: 0 16px;
+  justify-content: space-between;
+}
+:host([data-apple-glass]) .gh-edit-btn,
+:host([data-apple-glass]) .gh-large-title-row { display: none; }
+:host([data-apple-glass]) .gh-collapsed-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 1 !important;
+  font-family: "SF Pro Rounded", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  line-height: 22px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.36px;
+  color: #ffffff;
+  pointer-events: none;
+}
+:host([data-apple-glass]) .gd-desktop .gh-collapsed-title {
+  position: static;
+  transform: none;
+  text-align: left;
+  pointer-events: auto;
+}
+:host([data-apple-glass]) .gd-desktop .gh-home-me { margin-right: 4px; }
+:host([data-apple-glass]) .gh-home-me {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: var(--gh-ag-glass-bg);
+  box-shadow: var(--gh-ag-glass-rim);
+  -webkit-backdrop-filter: var(--gh-ag-blur);
+  backdrop-filter: var(--gh-ag-blur);
+  flex: none;
+}
+:host([data-apple-glass]) .gh-home-me .gh-avatar {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50%;
+}
+:host([data-apple-glass]) .gh-home-actions {
+  gap: 8px;
+}
+:host([data-apple-glass]) .gh-home-actions > [data-act="home-search"] {
+  display: inline-flex;
+}
+:host([data-apple-glass]) .gh-home-actions > .gh-icon-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--gh-ag-glass-bg);
+  box-shadow: var(--gh-ag-glass-rim);
+  -webkit-backdrop-filter: var(--gh-ag-blur);
+  backdrop-filter: var(--gh-ag-blur);
+}
+:host([data-apple-glass]) .gh-home-actions > .gh-icon-btn svg {
+  width: 15.5px;
+  height: 15.5px;
+}
+.gh-ag-only { display: none; }
+:host([data-apple-glass]) .gh-ag-only { display: block; }
+:host([data-apple-glass]) .gh-ag-hide { display: none; }
+
+/* Collapsible Search bar: hidden cleanly at rest until tapping the top-right round Search button */
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-search-sticky[data-open="0"] {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+:host([data-apple-glass]) .gh-search-sticky {
+  transition: max-height 0.22s var(--gh-spring), opacity 0.16s ease, padding 0.22s var(--gh-spring);
+  max-height: 56px;
+}
+:host([data-apple-glass]) .gh-search {
+  height: 38px;
+  border-radius: 19px;
+  background: rgba(34, 36, 44, 0.72);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+}
+
+/* 4-pill Filter Row (All · Unread · Snaps · Groups) — uniform Apple Liquid Glass */
+:host([data-apple-glass]) .gh-home-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 16px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:host([data-apple-glass]) .gh-home-filters::-webkit-scrollbar { display: none; }
+:host([data-apple-glass]) .gh-filter-pill {
+  flex: none;
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(34, 36, 44, 0.56);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.11);
+  color: rgba(235, 235, 245, 0.62);
+  font-size: 13.5px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+:host([data-apple-glass]) .gh-filter-pill[data-on="1"] {
+  background: linear-gradient(158deg, rgba(84, 86, 102, 0.72) 0%, rgba(44, 46, 56, 0.76) 100%);
+  box-shadow:
+    inset 0 0.75px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    0 4px 12px rgba(0, 0, 0, 0.32);
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-filter-sep { opacity: 0.45; font-weight: 400; }
+
+/* Stories Rail: Solid non-gradient #2997FF unviewed ring + preview photo + bottom-right PFP badge */
+:host([data-apple-glass]) .gh-stories {
+  box-sizing: border-box;
+  height: 92.5px;
+  gap: 11px;
+  padding: 4px 16px 10.5px;
+  margin-bottom: 2px;
+  align-items: flex-start;
+  border-bottom: 0;
+  /* v6's inset rule under the rail; a background stays put while the rail scrolls sideways */
+  background: linear-gradient(rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.10)) no-repeat 16px 100% / calc(100% - 32px) 0.5px;
+}
+:host([data-apple-glass]) .gh-story { width: 56px; gap: 5px; }
+:host([data-apple-glass]) .gh-story-ring {
+  width: 56px;
+  height: 56px;
+  padding: 2.25px;
+  background: rgba(185, 195, 220, 0.22);
+}
+:host([data-apple-glass]) .gh-story[data-unviewed="1"] .gh-story-ring {
+  background: #2997FF;
+}
+:host([data-apple-glass]) .gh-story-thumb {
+  border: 2px solid #000000;
+}
+:host([data-apple-glass]) .gh-story-badge {
+  right: -3px;
+  bottom: -3px;
+  width: 23px;
+  height: 23px;
+  border: 2px solid #000000;
+  background: #000000;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+:host([data-apple-glass]) .gh-story-name {
+  font-size: 11px;
+  line-height: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 56px;
+}
+:host([data-apple-glass]) .gh-story[data-unviewed="0"] .gh-story-name {
+  color: rgba(235, 235, 245, 0.46);
+}
+
+/* Inbox Chat List Rows (Take 1 finish on OLED obsidian) */
+:host([data-apple-glass]) .gh-list {
+  padding-bottom: calc(var(--gh-safe-b) + 92px);
+}
+:host([data-apple-glass]) .gh-row {
+  min-height: 74px;
+  padding: 10px 16px;
+  gap: 13px;
+}
+:host([data-apple-glass]) .gh-row-body { padding-top: 0; }
+:host([data-apple-glass]) .gh-row-top { gap: 10px; }
+:host([data-apple-glass]) .gh-row-bottom { margin-top: 3px; gap: 10px; }
+:host([data-apple-glass]) .gh-ls-dot { right: 1px; bottom: 1px; width: 13px; height: 13px; box-sizing: border-box; background: #30d158; border: 2.2px solid #000000; box-shadow: none; }
+:host([data-apple-glass]) .gh-row::after {
+  left: 83px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.09);
+}
+:host([data-apple-glass]) .gh-row .gh-avatar { width: 54px !important; height: 54px !important; }
+:host([data-apple-glass]) .gh-row-name {
+  font-size: 16.5px;
+  line-height: 21px;
+  font-weight: 400;
+  letter-spacing: -0.36px;
+  color: rgba(255, 255, 255, 0.80);
+}
+:host([data-apple-glass]) .gh-row[data-unread="1"] .gh-row-name {
+  font-weight: 600;
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-row-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.41px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 235, 245, 0.44);
+}
+:host([data-apple-glass]) .gh-row[data-unread="1"] .gh-row-time {
+  color: rgba(235, 235, 245, 0.66);
+  font-weight: 400;
+}
+:host([data-apple-glass]) .gh-row-chev { flex: none; color: rgba(235, 235, 245, 0.28); }
+:host([data-apple-glass]) .gh-row-preview {
+  font-size: 14.5px;
+  line-height: 19px;
+  letter-spacing: -0.24px;
+  gap: 6px;
+  color: rgba(235, 235, 245, 0.50);
+}
+/* v6 status line: glyph · coloured status word · grey detail */
+:host([data-apple-glass]) .gh-row-preview[data-tone] .gh-status-glyph { width: 13px; height: 13px; margin: 0; }
+:host([data-apple-glass]) .gh-row-preview[data-tone] .gh-status-glyph svg { width: 13px; height: 13px; }
+:host([data-apple-glass]) .gh-ag-label { flex: none; font-weight: 600; white-space: nowrap; }
+:host([data-apple-glass]) .gh-row-preview[data-tone] .gh-ag-label + .gh-ag-sep { margin-left: -1px; }
+:host([data-apple-glass]) .gh-ag-sep { flex: none; color: rgba(235, 235, 245, 0.28); }
+:host([data-apple-glass]) .gh-ag-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(235, 235, 245, 0.46); margin-left: -1px; }
+:host([data-apple-glass]) .gh-row-preview[data-tone="red"] .gh-ag-label { color: #ff4d6a; }
+:host([data-apple-glass]) .gh-row-preview[data-tone="purple"] .gh-ag-label { color: #bf7bff; }
+:host([data-apple-glass]) .gh-row-preview[data-tone="blue"] .gh-ag-label { color: #3aa3ff; }
+:host([data-apple-glass]) .gh-row-preview[data-tone="grey"] .gh-ag-label { color: rgba(235, 235, 245, 0.54); font-weight: 400; }
+:host([data-apple-glass]) .gh-row-preview[data-tone="typing"] .gh-ag-label { color: #3aa3ff; font-weight: 500; font-style: italic; }
+/* unread = a glowing dot in the row's Snapchat colour (the count stays on the tab badge and the Unread filter) */
+:host([data-apple-glass]) .gh-row-badge {
+  width: 8px !important;
+  min-width: 8px !important;
+  height: 8px !important;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  color: transparent;
+  overflow: hidden;
+}
+:host([data-apple-glass]) .gh-row[data-accent="red"] .gh-row-badge:not([data-muted="1"]) {
+  background: #f23c57;
+  box-shadow: 0 0 8px rgba(242, 60, 87, 0.65);
+}
+:host([data-apple-glass]) .gh-row[data-accent="purple"] .gh-row-badge:not([data-muted="1"]) {
+  background: #a855f7;
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.65);
+}
+:host([data-apple-glass]) .gh-row[data-accent="blue"] .gh-row-badge:not([data-muted="1"]) {
+  background: #0a84ff;
+  box-shadow: 0 0 8px rgba(10, 132, 255, 0.65);
+}
+
+/* Floating 5-Tab Apple Liquid Glass Bottom Dock (phone only; desktop keeps its own sidebar) */
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-bar {
+  left: 12px;
+  right: 12px;
+  bottom: var(--gh-ag-bottom);
+  height: 62px;
+  padding: 5px;
+  border-radius: 31px;
+  border-top: 0;
+  gap: 2px;
+  background: var(--gh-ag-dock-bg);
+  -webkit-backdrop-filter: var(--gh-ag-dock-blur);
+  backdrop-filter: var(--gh-ag-dock-blur);
+  box-shadow:
+    inset 0 0.85px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px rgba(255, 255, 255, 0.11),
+    0 16px 36px rgba(0, 0, 0, 0.64);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn {
+  position: relative;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 26px;
+  gap: 3px;
+  color: rgba(235, 235, 245, 0.62);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn svg {
+  width: 21px;
+  height: 21px;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn span {
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 500;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn[data-active="1"] {
+  color: #ffffff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.10) 100%);
+  box-shadow:
+    inset 0 0.75px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+    0 2px 10px rgba(0, 0, 0, 0.24);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn[data-active="1"] span {
+  font-weight: 600;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 5px;
+  right: 14px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4.5px;
+  border-radius: 8px;
+  background: #ff375f;
+  box-shadow: 0 2px 6px rgba(255, 55, 95, 0.52);
+  font-family: "SF Pro Rounded", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn .gh-tab-badge { font-size: 10px; line-height: 16px; font-weight: 700; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-badge::after {
+  content: attr(data-count);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-home-body {
+  position: relative;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-home-body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(104px + var(--gh-safe-b));
+  /* v6's 138pt bottom band times its list mask (solid to 54pt, clear above 102pt) */
+  background: linear-gradient(0deg, #000000 0, #000000 calc(var(--gh-safe-b) + 20px), rgba(0, 0, 0, 0.919) calc(var(--gh-safe-b) + 37.8px),
+    rgba(0, 0, 0, 0.865) calc(var(--gh-safe-b) + 44px), rgba(0, 0, 0, 0.674) calc(var(--gh-safe-b) + 56px),
+    rgba(0, 0, 0, 0.424) calc(var(--gh-safe-b) + 68px), rgba(0, 0, 0, 0.212) calc(var(--gh-safe-b) + 86px), rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-gal-scroll {
+  padding-bottom: calc(var(--gh-safe-b) + 86px);
+}
+
+/* ---- Conversation Screen (Take 5 Apple Glass Header + Take 1 Bubbles + Take 6 Glass Composer) -------- */
+:host([data-apple-glass]) .gh-screen[data-screen="conv"] {
+  z-index: 1;
+  background: #000000;
+}
+:host([data-apple-glass]) .gh-pinbar[data-show="1"] { margin-top: calc(var(--gh-safe-t) + 64px); }
+:host([data-apple-glass]) .gh-pinbar[data-show="1"] + .gh-messages { padding-top: 10px; }
+
+/* Take 5 Floating Apple Liquid Glass Header */
+:host([data-apple-glass]) .gh-conv-header > .gh-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
+  gap: 9px;
+  box-sizing: border-box;
+  height: calc(var(--gh-ag-top) + 100px);
+  padding: calc(var(--gh-ag-top) + 4px) 13px 0;
+  /* v6's 152pt top band times its scroller mask (clear to 54pt, solid by 112pt), folded into one fill:
+     a mask on the moving thread would cost every scroll frame */
+  background: linear-gradient(180deg, #000000 0, #000000 calc(var(--gh-ag-top) + 2px), rgba(0, 0, 0, 0.98) calc(var(--gh-ag-top) + 8px),
+    rgba(0, 0, 0, 0.894) calc(var(--gh-ag-top) + 30px), rgba(0, 0, 0, 0.633) calc(var(--gh-ag-top) + 48px),
+    rgba(0, 0, 0, 0.371) calc(var(--gh-ag-top) + 60px), rgba(0, 0, 0, 0.24) calc(var(--gh-ag-top) + 69.6px), rgba(0, 0, 0, 0) 100%);
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+:host([data-apple-glass]) .gh-conv-header > .gh-header > * { pointer-events: auto; }
+:host([data-apple-glass]) .gh-conv-header .gh-back-wrap { grid-column: 1; }
+:host([data-apple-glass]) .gh-conv-header .gh-header-title { grid-column: 2; }
+:host([data-apple-glass]) .gh-conv-header .gh-glass-chat-actions { grid-column: 3; }
+:host([data-apple-glass]) .gh-conv-header :is(.gh-back-wrap > button, .gh-header-title, .gh-glass-chat-actions) {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-conv-header :is(.gh-back-wrap > button, .gh-header-title, .gh-glass-chat-actions)::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 22px;
+  background: var(--gh-ag-glass-bg);
+  -webkit-backdrop-filter: var(--gh-ag-blur);
+  backdrop-filter: var(--gh-ag-blur);
+  box-shadow: var(--gh-ag-glass-rim);
+  clip-path: inset(-1px round 23px); /* WebKit otherwise blurs a square patch under the rounded ends */
+}
+:host([data-apple-glass]) .gh-conv-header .gh-back-wrap > button {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+:host([data-apple-glass]) .gh-conv-header .gh-back-wrap > button svg.gh-ag-only {
+  width: 11px;
+  height: 19px;
+}
+:host([data-apple-glass]) .gh-conv-header .gh-back-badge {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  margin: 0;
+  min-width: 17px;
+  height: 17px;
+  font-size: 10px;
+}
+:host([data-apple-glass]) .gh-conv-header .gh-header-title {
+  justify-self: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 17.5px 13.5px;
+  column-gap: 9px;
+  row-gap: 1px;
+  padding: 0 15px 0 6px;
+  align-content: center;
+  align-items: center;
+  text-align: left;
+}
+:host([data-apple-glass]) .gh-glass-title-avatar {
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: visible;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+:host([data-apple-glass]) .gh-glass-title-avatar:not([data-cluster="1"]) {
+  width: 28px;
+  height: 28px;
+}
+:host([data-apple-glass]) .gh-glass-title-avatar .gh-avatar { width: 28px; height: 28px; }
+:host([data-apple-glass]) .gh-av-cluster {
+  position: relative;
+  width: 44px;
+  height: 28px;
+  flex: none;
+}
+:host([data-apple-glass]) .gh-av-cluster .gh-avatar {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  width: 28px !important;
+  height: 28px !important;
+  border: 1.5px solid rgba(28, 30, 38, 0.96);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+}
+:host([data-apple-glass]) .gh-av-cluster .gh-avatar:first-child { left: 0; z-index: 2; }
+:host([data-apple-glass]) .gh-av-cluster .gh-avatar:last-child  { left: 16px; z-index: 1; }
+:host([data-apple-glass]) .gh-header-title > .gh-conv-title-row {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-start;
+}
+:host([data-apple-glass]) .gh-header-title > .gh-conv-sub {
+  grid-column: 2;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  line-height: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: #c7c4ff;
+}
+:host([data-apple-glass]) .gh-unseen-mini { display: inline-block; width: 11px; height: 11px; flex: none; }
+:host([data-apple-glass]) .gh-conv-name {
+  font-size: 14.5px;
+  line-height: 17.5px;
+  font-weight: 600;
+  letter-spacing: -0.26px;
+}
+:host([data-apple-glass]) .gh-glass-title-hit {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+}
+:host([data-apple-glass]) .gh-conv-header :is(.gh-conv-calls, .gh-conv-header-avatar) { display: none; }
+:host([data-apple-glass]) .gh-glass-chat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+:host([data-apple-glass]) .gh-glass-chat-actions > svg:not(.gh-ag-video-icon) { display: none; }
+:host([data-apple-glass]) .gh-glass-chat-actions > .gh-ag-video-icon { display: block; width: 20px; height: 15px; }
+
+/* Take 1 thread in v6's measures: 28pt avatars, first-name colored senders, 17pt bubbles, tapbacks on the corner,
+   frosted Snap pills. Fills only on moving content (no blur, masks or per-bubble inset rims: a68's scroll budget). */
+:host([data-apple-glass]) .gh-messages {
+  /* ends at the composer's top like a68 (less to repaint per scroll frame); the composer's band covers the rest */
+  padding: calc(var(--gh-safe-t) + 58px) 14px calc(var(--gh-safe-b) + 62px - var(--gh-ag-composer-h));
+  scroll-padding-top: calc(var(--gh-safe-t) + 58px);
+  background-color: #000000;
+  background-image:
+    radial-gradient(ellipse 90% 43% at 50% 0%, rgba(104, 126, 214, 0.09), transparent 70%),
+    radial-gradient(ellipse 70% 43% at 85% 79.4%, rgba(10, 122, 255, 0.06), transparent 70%);
+}
+:host([data-apple-glass]) .gh-screen[data-screen="conv"] {
+  --gh-ag-composer-h: calc(50px + max(calc(var(--gh-safe-b) - 11px), 7px));
+}
+:host([data-apple-glass]) .gh-group { gap: 8px; margin-top: 0; }
+:host([data-apple-glass]) .gh-group[data-first="1"] { margin-top: 8px; }
+:host([data-apple-glass]) .gh-messages[data-group="1"] .gh-group[data-me="0"][data-first="1"] { margin-top: 0; }
+:host([data-apple-glass]) .gh-group[data-me="1"][data-snap="1"] { margin-top: 0; }
+:host([data-apple-glass]) .gh-messages[data-group="1"] .gh-group[data-me="0"] { max-width: 100%; }
+:host([data-apple-glass]) .gh-group-gutter { width: 28px; }
+:host([data-apple-glass]) .gh-group-gutter .gh-avatar { width: 28px !important; height: 28px !important; min-width: 28px; }
+:host([data-apple-glass]) .gh-messages[data-group="1"] .gh-group[data-me="0"][data-first="1"] .gh-group-meta {
+  margin: 12px 0 3px 12px;
+  font-size: 12.5px;
+  line-height: 15px;
+  font-weight: 600;
+  letter-spacing: -0.16px;
+}
+:host([data-apple-glass]) .gh-msg-wrap { margin-top: 5px; }
+:host([data-apple-glass]) .gh-msg-wrap[data-reacts="1"] { margin-top: 17px; }
+/* right under the sender's name the tapback sits beside the name, on the bubble's top corner (like iMessage):
+   no extra row there, so the name stays on its bubble (a72: the owner saw the name "floating" above the pills) */
+:host([data-apple-glass]) .gh-messages[data-group="1"] .gh-group[data-me="0"][data-first="1"] .gh-group-meta + .gh-msg-wrap[data-reacts="1"] { margin-top: 0; }
+:host([data-apple-glass]) .gh-system-line {
+  margin: 14px 0 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  gap: 6px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+  color: rgba(235, 235, 245, 0.56);
+}
+:host([data-apple-glass]) .gh-system-line .gh-ag-glyph { width: 12.5px; height: 12.5px; margin: 0; color: rgba(235, 235, 245, 0.56); }
+:host([data-apple-glass]) .gh-system-line + .gh-group[data-first="1"] { margin-top: 0; }
+:host([data-apple-glass]) .gh-system-line + .gh-group[data-me="1"][data-first="1"],
+:host([data-apple-glass]) .gh-messages:not([data-group="1"]) .gh-system-line + .gh-group[data-first="1"] { margin-top: 8px; }
+
+/* 17pt iMessage bubbles: #1F1F23 in, sapphire out, 20pt corners */
+:host([data-apple-glass]) .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) {
+  --tail-bg: #1f1f23;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: #1f1f23;
+  font-size: calc(17px * var(--gh-text-scale, 1));
+  line-height: 1.2941;
+  letter-spacing: -0.41px;
+}
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { max-width: 240px; }
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) {
+  --tail-bg: #0066ee;
+  max-width: 214px;
+  background: linear-gradient(180deg, #1e90ff 0%, #0a7aff min(55%, calc(100% - 30px)), #0066ee calc(100% - 22px));
+}
+/* v6's sapphire glow (0 6px 20px) as one painted gradient behind the bubble: a blurred shadow per bubble
+   quadrupled the scroll check's slow frames */
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker):not(.gh-media))::before {
+  content: "";
+  position: absolute;
+  inset: -16px -18px -26px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 102, 238, 0.30) 62%, rgba(0, 102, 238, 0.10) 82%, rgba(0, 102, 238, 0) 100%);
+}
+:host([data-apple-glass]) .gh-group .gh-msg-wrap:not(:first-child) .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker),
+:host([data-apple-glass]) .gh-group .gh-msg-wrap:not(:last-child) .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { border-radius: 20px; }
+:host([data-apple-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { background: #0a7aff; }
+/* the iOS 26 Messages tail on the last bubble of a run, traced from Apple's own image (Round 9 tails): the bubble's
+   corner on its side swells out of its 20px round into an S that turns straight down, then a small hook hangs 7px
+   below the bubble with its tip about 8px in from the side. Painted as one SVG background (decoded once, no mask:
+   a68's scroll cost; no square corner or separate block: a72, the owner saw a detached notched square). The box overlaps
+   the bubble's corner (only its padding, never text), so the sent gradient holds one colour over its last 22px. */
+:host([data-apple-glass]) .gh-bubble[data-tail="1"] { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+:host([data-apple-glass]) .gh-bubble[data-tail="1"]::before {
+  display: block !important;
+  width: 22px;
+  height: 29px;
+  bottom: -7.5px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.5 22 29'%3E%3Cpath fill='%231f1f23' d='M0 -1.5L0 1C0 10 3 14.5 7.5 16C9.6 16.8 10.2 18 10.2 19.6C10.2 22.5 9.4 24.7 8.4 25.9Q7.5 27 8.9 26.8L20.4 20.5Q21 20.05 22 20L21.5 18.5A20 20 0 0 1 1.5 -1.5Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-bubble[data-tail="1"]::before { left: 0; right: auto; }
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-bubble[data-tail="1"]::before {
+  right: 0;
+  left: auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.5 22 29'%3E%3Cpath fill='%230066ee' d='M22 -1.5L22 1C22 10 19 14.5 14.5 16C12.4 16.8 11.8 18 11.8 19.6C11.8 22.5 12.6 24.7 13.6 25.9Q14.5 27 13.1 26.8L1.6 20.5Q1 20.05 0 20L0.5 18.5A20 20 0 0 0 20.5 -1.5Z'/%3E%3C/svg%3E");
+}
+:host([data-apple-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-bubble[data-tail="1"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.5 22 29'%3E%3Cpath fill='%230a7aff' d='M22 -1.5L22 1C22 10 19 14.5 14.5 16C12.4 16.8 11.8 18 11.8 19.6C11.8 22.5 12.6 24.7 13.6 25.9Q14.5 27 13.1 26.8L1.6 20.5Q1 20.05 0 20L0.5 18.5A20 20 0 0 0 20.5 -1.5Z'/%3E%3C/svg%3E");
+}
+
+/* reply card inside the bubble: v6's .reply-card */
+:host([data-apple-glass]) .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
+  background: #1f1f23;
+  border-radius: 20px;
+  padding-top: 9px;
+}
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) { max-width: 240px; }
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
+  max-width: 214px;
+  background: linear-gradient(180deg, #1e90ff 0%, #0a7aff min(55%, calc(100% - 30px)), #0066ee calc(100% - 22px));
+}
+:host([data-apple-glass]) .gh-msg-swipe:has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) > .gh-reply-quote {
+  margin: 0 11px 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  display: block;
+  align-self: stretch;
+  max-width: none;
+  color: rgba(255, 255, 255, 0.82);
+}
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) > .gh-reply-quote {
+  background: rgba(255, 255, 255, 0.18);
+}
+:host([data-apple-glass]) .gh-reply-quote b {
+  display: block;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+}
+:host([data-apple-glass]) .gh-reply-quote span {
+  display: block;
+  font-size: 13px;
+  line-height: 17px;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:host([data-apple-glass]) .gh-reply-quote::before { border-radius: 2px; }
+:host([data-apple-glass]) .gh-msg-swipe:has(> .gh-reply-quote) > .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) {
+  background: none;
+  padding-top: 0;
+  max-width: 100%;
+}
+:host([data-apple-glass][data-flat-bubbles]) .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
+  background: #1f1f23;
+}
+:host([data-apple-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
+  background: #0a7aff;
+}
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-reply-quote::before {
+  background: rgba(255, 255, 255, 0.94);
+}
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-reply-quote b { color: rgba(255, 255, 255, 0.96); }
+
+/* times off (the default): v6 bubbles carry no clock or ticks; who has seen it is in the long-press header */
+:host([data-apple-glass][data-no-times]) .gh-bubble-meta { display: none; }
+/* times on: one quiet line in the corner, like v6's Snap pill times */
+:host([data-apple-glass]) .gh-bubble > .gh-bubble-meta:not(.gh-media-meta):not(.gh-sticker-meta) {
+  margin: 4px -2px -3px 10px;
+  gap: 3px;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 235, 245, 0.5);
+  text-shadow: none;
+}
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-bubble > .gh-bubble-meta:not(.gh-media-meta):not(.gh-sticker-meta) { color: rgba(255, 255, 255, 0.72); }
+:host([data-apple-glass]) .gh-bubble-meta .gh-tick { width: 13px; height: 13px; }
+
+/* The existing dark timestamp fill and text shadow remain readable without
+   live blur on each photo or sticker that moves with the message scroller. */
+:host([data-apple-glass]) .gh-messages :is(.gh-media-meta, .gh-sticker-meta) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Saved Snap card: 196x242, 20pt corners, "Saved in Chat" chip */
+:host([data-apple-glass]) .gh-snap-media .gh-media {
+  box-sizing: border-box;
+  width: 196px;
+  height: 242px;
+  max-width: 196px;
+  border: 0.75px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  overflow: hidden;
+}
+:host([data-apple-glass]) .gh-snap-media .gh-media :is(img, video) { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
+:host([data-apple-glass]) .gh-snap-media-badge[data-label="1"] {
+  left: 10px;
+  bottom: 10px;
+  width: auto;
+  height: auto;
+  padding: 4.5px 9px 4.5px 8px;
+  border-radius: 12px;
+  gap: 5px;
+  background: rgba(16, 17, 22, 0.74);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.30), 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+  letter-spacing: -0.12px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.94);
+}
+:host([data-apple-glass]) .gh-snap-media-badge .gh-ag-glyph { width: 11px; height: 11px; margin: 0; }
+
+/* Voice note: white 32pt play, 24 bars, the length on the right; speed shows while it plays */
+:host([data-apple-glass]) .gh-group .gh-bubble.gh-audio:not(.gh-gif-bubble):not(.gh-sticker) {
+  width: auto;
+  max-width: 100%;
+  gap: 11px;
+  padding: 9px 14px 9px 10px;
+  border-radius: 22px;
+}
+:host([data-apple-glass]) .gh-audio-play {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  background: #ffffff;
+  color: #0d0d10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-audio-play { background: #ffffff; color: #0d0d10; }
+:host([data-apple-glass]) .gh-audio-play svg { width: 12px; height: 13px; transform: translateX(0.8px); }
+:host([data-apple-glass]) .gh-audio-play::after { content: ""; position: absolute; inset: -6px; } /* 44pt touch target */
+:host([data-apple-glass]) .gh-audio-body { flex-direction: row; align-items: center; gap: 13px; min-width: 0; }
+:host([data-apple-glass]) .gh-audio-wave { flex: none; height: 26px; gap: 2.5px; }
+:host([data-apple-glass]) .gh-audio-wave span { flex: none; width: 2.5px; max-width: 2.5px; background: rgba(255, 255, 255, 0.30); opacity: 1; }
+:host([data-apple-glass]) .gh-audio-wave span[data-on="1"],
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-audio-wave span[data-on="1"] { background: #339cff; }
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-audio-wave span[data-on="1"] { background: #ffffff; }
+:host([data-apple-glass]) .gh-audio-info { gap: 6px; opacity: 1; font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: -0.15px; color: rgba(235, 235, 245, 0.64); }
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-audio-info { color: rgba(255, 255, 255, 0.8); }
+:host([data-apple-glass]) .gh-audio[data-playing="0"] .gh-audio-speed { display: none; }
+:host([data-apple-glass]) .gh-audio-info .gh-bubble-meta { margin: 0; }
+
+/* Snap pills: received = frosted capsule "Tap to view  9:34 ›"; yours = a quiet "Delivered · 9:36" line */
+:host([data-apple-glass]) .gh-snap-row {
+  gap: 10px;
+  min-width: 218px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 20px;
+  border: 0;
+  background: #1f1f23;
+  font-size: 15.5px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.28px;
+  color: rgba(235, 235, 245, 0.62);
+}
+:host([data-apple-glass]) .gh-snap-row[data-opened="0"][data-me="0"] {
+  /* v6's ring and top highlight as a border and a 0.75pt gradient line: no shadows on moving content */
+  padding: 10px 12px;
+  border: 1px solid rgba(242, 60, 87, 0.42);
+  background:
+    linear-gradient(rgba(255, 198, 210, 0.36), rgba(255, 198, 210, 0.36)) top / 100% 0.75px no-repeat,
+    linear-gradient(148deg, rgba(242, 60, 87, 0.22) 0%, rgba(196, 36, 66, 0.13) 100%);
+  box-shadow: none;
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-snap-row[data-opened="0"][data-me="0"][data-sound="1"] {
+  border-color: rgba(168, 85, 247, 0.42);
+  background:
+    linear-gradient(rgba(235, 200, 255, 0.36), rgba(235, 200, 255, 0.36)) top / 100% 0.75px no-repeat,
+    linear-gradient(148deg, rgba(168, 85, 247, 0.22) 0%, rgba(124, 58, 212, 0.13) 100%);
+}
+:host([data-apple-glass]) .gh-snap-row .gh-snap-mark { width: auto; height: auto; border: 0; border-radius: 0; background: none; display: inline-flex; }
+:host([data-apple-glass]) .gh-snap-mark .gh-ag-glyph { width: auto; height: auto; margin: 0; }
+:host([data-apple-glass]) .gh-snap-row[data-me="0"] .gh-snap-time {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+  letter-spacing: -0.41px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.56);
+}
+:host([data-apple-glass]) .gh-snap-chev { width: 10px; height: 10px; }
+:host([data-apple-glass]) .gh-snap-row[data-me="1"] {
+  min-width: 0;
+  gap: 6px;
+  padding: 5px 4px 3px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+  color: rgba(235, 235, 245, 0.62);
+}
+:host([data-apple-glass]) .gh-snap-row[data-me="1"] .gh-snap-time { margin: 0; font-size: 12.5px; line-height: 16px; font-weight: 400; letter-spacing: -0.15px; font-variant-numeric: tabular-nums; color: rgba(235, 235, 245, 0.40); }
+:host([data-apple-glass]) .gh-snap-row[data-me="1"] .gh-snap-save { display: none; } /* Save in Chat stays in the long-press menu */
+:host([data-apple-glass]) .gh-snap-row:has(.gh-snap-save) { padding-right: 13px; }
+:host([data-apple-glass]) .gh-snap-row[data-me="1"]:has(.gh-snap-save) { padding-right: 4px; }
+
+/* Tapbacks: glass chips on the bubble's top corner, Snapchat's reaction art, the count from 2 up */
+:host([data-apple-glass]) .gh-msg-swipe > .gh-reactions {
+  position: absolute;
+  top: -19.5px;
+  right: -5.5px;
+  z-index: 4;
+  margin: 0;
+  gap: 1px;
+  flex-wrap: nowrap;
+}
+:host([data-apple-glass]) .gh-reaction-pill {
+  /* v6's 1.5pt black ring as a border, its highlight as a gradient line, no blurred shadow (moving content) */
+  height: 29px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  gap: 3.5px;
+  border: 1.5px solid #000000;
+  border-radius: 14.5px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.34)) top / 100% 0.75px no-repeat,
+    linear-gradient(155deg, rgb(64, 66, 78) 0%, rgb(36, 37, 46) 100%);
+  box-shadow: none;
+  font-family: "SF Pro Rounded", "SF Pro", -apple-system, system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: -0.41px;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-reaction-pill {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.34)) top / 100% 0.75px no-repeat,
+    linear-gradient(155deg, rgb(64, 66, 78) 0%, rgb(36, 37, 46) 100%);
+}
+:host([data-apple-glass]) .gh-reaction-pill[data-mine="1"],
+:host([data-apple-glass]) .gh-group[data-me="0"] .gh-reaction-pill[data-mine="1"] {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.42)) top / 100% 0.75px no-repeat,
+    linear-gradient(155deg, #2894ff 0%, #0a7aff 100%);
+}
+:host([data-apple-glass]) .gh-reaction-pill .gh-snap-react { width: 16px; height: 17px; margin: 0; object-fit: contain; }
+:host([data-apple-glass]) .gh-reaction-pill .gh-reaction-count { line-height: 14px; }
+/* the thread's other pieces in v6's language: day stamps as quiet text (a glass chip only while pinned over
+   moving messages), the read line like v6's "Delivered" line, typing in a #1F1F23 bubble, glass reply bar and jump */
+:host([data-apple-glass]) .gh-messages .gh-day-sep {
+  --gh-pill-bg: transparent;
+  margin: 8px 0 10px;
+  padding: 4px 10px;
+  min-width: 0;
+  box-shadow: none;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: rgba(235, 235, 245, 0.44);
+  top: calc(var(--gh-safe-t) + 58px);
+}
+:host([data-apple-glass]) .gh-messages .gh-day-sep[data-stuck="1"] {
+  --gh-pill-bg: rgba(28, 30, 38, 0.92);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.4);
+  color: rgba(235, 235, 245, 0.72);
+}
+:host([data-apple-glass]) .gh-unread-sep { margin: 10px 2px 8px; font-size: 11.5px; line-height: 14px; font-weight: 600; letter-spacing: -0.1px; color: #5ea6ff; }
+:host([data-apple-glass]) .gh-unread-sep::before, :host([data-apple-glass]) .gh-unread-sep::after { height: 0.5px; background: rgba(94, 166, 255, 0.35); }
+:host([data-apple-glass]) .gh-seen {
+  margin: 5px 4px 0;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+  color: rgba(235, 235, 245, 0.62);
+}
+:host([data-apple-glass]) .gh-seen[data-side="left"] { margin-left: 40px; }
+:host([data-apple-glass]) .gh-seen[data-state="opened"] .gh-seen-word { color: #5ea6ff; font-weight: 500; }
+:host([data-apple-glass]) .gh-seen-faces .gh-avatar { border-color: #000000; }
+:host([data-apple-glass]) .gh-typing-row { padding: 5px 14px 6px; }
+:host([data-apple-glass]) .gh-typing-bubble { background: #1f1f23; border-radius: 20px; padding: 13px 14px; gap: 4px; }
+:host([data-apple-glass]) .gh-typing-bubble span { background: rgba(235, 235, 245, 0.55); }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-reply-bar {
+  margin: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(28, 30, 38, 0.94);
+  box-shadow: inset 0 0.75px 0 rgba(255, 255, 255, 0.22), 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-reply-bar[data-show="1"] { margin-bottom: 6px; padding: 7px 8px 7px 12px; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-reply-bar:not([data-show="1"]) { box-shadow: none; } /* its ring otherwise draws a line over the composer */
+:host([data-apple-glass]) .gh-reply-bar-line { background: #0a7aff; }
+:host([data-apple-glass]) .gh-reply-bar-name { color: #5ea6ff; font-size: 12px; line-height: 15px; letter-spacing: -0.15px; }
+:host([data-apple-glass]) .gh-reply-bar-text { font-size: 13px; line-height: 17px; letter-spacing: -0.2px; color: rgba(235, 235, 245, 0.64); }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-jump {
+  right: 14px;
+  bottom: calc(var(--gh-ag-composer-h) + 10px);
+  padding: 8px 13px 8px 11px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(66, 68, 82, 0.92) 0%, rgba(30, 32, 40, 0.94) 100%);
+  box-shadow: inset 0 0.85px 0 rgba(255, 255, 255, 0.30), 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.5);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+  z-index: 5;
+}
+:host([data-apple-glass]) .gh-jump svg { color: #5ea6ff; }
+/* reply bar, typing row and mentions sit above the composer's fade band */
+:host([data-apple-glass]) .gh-screen[data-screen="conv"] :is(.gh-reply-bar, .gh-typing-row, .gh-mention-box) { position: relative; z-index: 4; }
+
+/* Take 6 Composer refined into Apple Liquid Glass: [+] · [Message  (sticker) (camera)] · [Sapphire Mic/Send]
+   40pt painted surfaces inside full 44pt Apple HIG touch targets; no per-frame composer backdrop blur (120Hz scroll). */
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: end;
+  gap: 6px;
+  position: relative;
+  z-index: 3;
+  padding: 6px 12px max(calc(var(--gh-safe-b) - 11px), 7px);
+  background: none;
+  border-top: 0;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(86px + var(--gh-safe-b));
+  z-index: -1;
+  pointer-events: none;
+  /* v6's 120pt bottom band times its scroller mask (solid to 40pt, clear above 88pt) */
+  background: linear-gradient(0deg, #000000 0, #000000 calc(var(--gh-safe-b) + 6px), rgba(0, 0, 0, 0.897) calc(var(--gh-safe-b) + 28.4px),
+    rgba(0, 0, 0, 0.733) calc(var(--gh-safe-b) + 40px), rgba(0, 0, 0, 0.433) calc(var(--gh-safe-b) + 54px),
+    rgba(0, 0, 0, 0.081) calc(var(--gh-safe-b) + 80px), rgba(0, 0, 0, 0) 100%);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-media-btns {
+  display: contents;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-gallery"] {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  isolation: isolate;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: none;
+  color: #ffffff;
+  opacity: 1;
+  pointer-events: auto;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-gallery"]::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--gh-ag-glass-bg);
+  box-shadow: var(--gh-ag-glass-rim);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-gallery"] > svg:not(.gh-ag-plus-icon) { display: none; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-gallery"] > .gh-ag-plus-icon { display: block; width: 18px; height: 18px; }
+
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-field {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 42px;
+  margin-bottom: 1px;
+  border-radius: 21px;
+  padding: 6px 40px 6px 16px;
+  background: var(--gh-ag-glass-bg);
+  box-shadow: var(--gh-ag-glass-rim);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-textarea {
+  font-size: 16.5px;
+  line-height: 20px;
+  letter-spacing: -0.32px;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-textarea::placeholder { color: rgba(235, 235, 245, 0.48); }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="emoji"] {
+  color: rgba(235, 235, 245, 0.74);
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  align-self: flex-end;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="emoji"] > svg:not(.gh-ag-sticker-icon) { display: none; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="emoji"] > .gh-ag-sticker-icon { display: block; width: 19px; height: 19px; }
+
+/* Place the Camera button neatly inside the right edge of the glass Message pill (44×44pt hit target) */
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-camera"] {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: end;
+  margin: 0 0 0 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  z-index: 2;
+  color: rgba(235, 235, 245, 0.74);
+  opacity: 1;
+  pointer-events: auto;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-camera"] svg.gh-ag-only {
+  width: 20px;
+  height: 17px;
+}
+
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-send-wrap {
+  grid-column: 3;
+  grid-row: 1;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-mic,
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-send {
+  inset: 2px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  background: linear-gradient(180deg, #2b96ff 0%, #0a7aff 58%, #0062e3 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0.85px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -0.5px 0 rgba(0, 40, 120, 0.35),
+    0 6px 18px rgba(10, 122, 255, 0.38);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-mic svg.gh-ag-only { width: 17px; height: 19px; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-send > svg { display: none; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer-send > .gh-glass-send-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.5px;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-rec-bar {
+  left: 14px;
+  right: 64px;
+  top: 8px;
+  bottom: calc(10px + var(--gh-safe-b));
+  border-radius: 21px;
+  background: var(--gh-ag-glass-solid);
+  box-shadow: var(--gh-ag-glass-rim);
+}
+
+/* ---- Apple Liquid Glass Sheets & Long-Press Snapchat Reaction Bar ----------------------------------- */
+:host([data-apple-glass]) .gh-sheet {
+  background: var(--gh-ag-sheet-bg);
+  -webkit-backdrop-filter: var(--gh-ag-sheet-blur);
+  backdrop-filter: var(--gh-ag-sheet-blur);
+  box-shadow:
+    inset 0 0.85px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 0.5px rgba(255, 255, 255, 0.10),
+    0 -14px 44px rgba(0, 0, 0, 0.62);
+  border-radius: 24px 24px 0 0;
+}
+/* ---- Combined Glass v6 long-press: reaction tray, the lifted message, the glass menu - stacked mid-screen ---- */
+.gh-lp-lift, .gh-lp-head, .gh-lp-sep { display: none; }
+.gh-lp-menu { display: contents; }
+:host([data-apple-glass]) .gh-backdrop:has(+ .gh-action-sheet) {
+  background: radial-gradient(ellipse 90% 60% at 50% 45%, rgba(16, 18, 28, 0.25) 0%, rgba(0, 0, 0, 0.62) 100%);
+}
+:host([data-apple-glass]) .gh-backdrop[data-open="1"]:has(+ .gh-action-sheet) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* the chat behind blurs and dims like v6's: one static filter on the screens while the menu is up (a backdrop
+   filter re-samples every frame; this rasterizes once) */
+:host([data-apple-glass]) .gh-root > .gh-stack { transition: filter 0.22s ease; }
+:host([data-apple-glass]) .gh-root[data-lp="1"] > .gh-stack { filter: blur(18px) brightness(0.42) saturate(1.15); }
+:host([data-apple-glass]) .gh-sheet.gh-action-sheet {
+  inset: 0;
+  max-height: none;
+  padding: calc(var(--gh-safe-t) + 2px) 16px calc(var(--gh-safe-b) + 6px);
+  box-sizing: border-box;
+  justify-content: flex-start;
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-radius: 0;
+  transform: none;
+  opacity: 0;
+  pointer-events: none;
+}
+:host([data-apple-glass]) .gh-sheet.gh-action-sheet.gh-anim { transition: opacity 0.2s ease; }
+:host([data-apple-glass]) .gh-sheet.gh-action-sheet[data-open="1"] { opacity: 1; }
+:host([data-apple-glass]) .gh-action-sheet > * { flex: none; transform: scale(0.94); transition: transform 0.34s var(--gh-spring); }
+:host([data-apple-glass]) .gh-action-sheet[data-open="1"] > * { transform: none; }
+:host([data-apple-glass]) .gh-action-sheet[data-open="1"] > :is(.gh-react-row, .gh-lp-menu) { pointer-events: auto; }
+:host([data-apple-glass]) .gh-action-sheet .gh-sheet-grip { display: none; }
+/* centred when it fits, top-first (and scrollable) when a long menu doesn't */
+:host([data-apple-glass]) .gh-action-sheet > .gh-react-row { margin-top: auto; }
+:host([data-apple-glass]) .gh-action-sheet > .gh-lp-menu { margin-bottom: auto; }
+
+:host([data-apple-glass]) .gh-action-sheet .gh-react-row {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 370px;
+  margin: auto 0 0;
+  padding: 8px 9px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  background: linear-gradient(160deg, rgba(66, 68, 82, 0.80) 0%, rgba(30, 32, 40, 0.84) 55%, rgba(22, 23, 30, 0.88) 100%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(32px) saturate(200%);
+  box-shadow: inset 0 0.85px 0 rgba(255, 255, 255, 0.36), inset 0 -0.5px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 18px 42px rgba(0, 0, 0, 0.62);
+}
+:host([data-apple-glass]) .gh-action-sheet .gh-react-emoji { width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 20px; flex: none; }
+:host([data-apple-glass]) .gh-action-sheet .gh-react-emoji:nth-child(n+8) { display: none; } /* v6's seven; the rest are under + */
+:host([data-apple-glass]) .gh-action-sheet .gh-react-emoji :is(img, .gh-snap-react) { width: 28px !important; height: 30px !important; object-fit: contain; }
+:host([data-apple-glass]) .gh-action-sheet .gh-react-emoji[data-mine="1"] {
+  background: rgba(10, 122, 255, 0.30);
+  box-shadow: inset 0 0 0 1px rgba(80, 165, 255, 0.55);
+}
+:host([data-apple-glass]) .gh-action-sheet .gh-lp-sep { display: block; width: 1px; height: 22px; margin: 0 2px; flex: none; background: rgba(255, 255, 255, 0.14); }
+:host([data-apple-glass]) .gh-action-sheet .gh-react-more {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0.75px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* the lifted message: a still copy, laid out like the thread with a wider bubble */
+:host([data-apple-glass]) .gh-action-sheet .gh-lp-lift {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 308px;
+  overflow: hidden;
+  padding-left: 2px;
+  /* room for the tail's hook below the bubble (a72: it hangs 7.5px; the clip cut it off), the menu doesn't move */
+  padding-bottom: 8px;
+  margin-bottom: -8px;
+  pointer-events: none;
+}
+:host([data-apple-glass]) .gh-lp-lift .gh-group { max-width: 100%; margin: 0; }
+:host([data-apple-glass]) .gh-lp-lift .gh-group[data-me="1"] { margin-left: auto; }
+:host([data-apple-glass]) .gh-lp-lift[data-group="0"] .gh-group-gutter,
+:host([data-apple-glass]) .gh-lp-lift .gh-group[data-me="1"] .gh-group-gutter { display: none; }
+:host([data-apple-glass]) .gh-lp-lift .gh-group-col { flex: 1 1 auto; }
+:host([data-apple-glass]) .gh-lp-lift .gh-group-meta {
+  display: block;
+  margin: 0 0 4px 6px;
+  font-size: 12.5px;
+  line-height: 15px;
+  font-weight: 600;
+  letter-spacing: -0.16px;
+  white-space: nowrap;
+}
+:host([data-apple-glass]) .gh-lp-lift .gh-group-meta .gh-group-time { display: none; }
+/* v6's lifted copy: the sender name sits back a little, and my tapback keeps its glow (nothing here scrolls) */
+:host([data-apple-glass]) .gh-lp-lift .gh-group-meta { opacity: 0.76; }
+:host([data-apple-glass]) .gh-lp-lift .gh-reaction-pill[data-mine="1"] { box-shadow: 0 4px 12px rgba(10, 122, 255, 0.42); }
+:host([data-apple-glass]) .gh-lp-lift .gh-msg-wrap { margin-top: 0; }
+:host([data-apple-glass]) .gh-lp-lift .gh-msg-wrap[data-reacts="1"] { margin-top: 12px; }
+:host([data-apple-glass]) .gh-lp-lift .gh-group-meta + .gh-msg-wrap[data-reacts="1"] { margin-top: 12px; }
+:host([data-apple-glass]) .gh-lp-lift .gh-group[data-me] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker),
+:host([data-apple-glass]) .gh-lp-lift .gh-group[data-me] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
+  max-width: 302px;
+  box-shadow: inset 0 0.75px 0 rgba(255, 255, 255, 0.18), 0 14px 36px rgba(0, 0, 0, 0.62);
+}
+:host([data-apple-glass]) .gh-lp-lift .gh-group[data-me] .gh-msg-swipe:has(> .gh-reply-quote) > .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { max-width: 100%; box-shadow: none; }
+:host([data-apple-glass]) .gh-lp-lift .gh-msg-wrap { max-width: 100%; }
+
+/* the menu: 256pt of glass, header on top, label left and icon right, delete set apart in red */
+:host([data-apple-glass]) .gh-action-sheet .gh-lp-menu {
+  display: block;
+  width: 256px;
+  margin-left: 36px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(162deg, rgba(56, 58, 70, 0.84) 0%, rgba(28, 30, 38, 0.88) 54%, rgba(20, 21, 28, 0.92) 100%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(32px) saturate(200%);
+  box-shadow: inset 0 0.85px 0 rgba(255, 255, 255, 0.34), inset 0 -0.5px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 22px 48px rgba(0, 0, 0, 0.68);
+}
+:host([data-apple-glass]) .gh-action-sheet:is([data-side="me"], :has(.gh-lp-lift[data-group="0"])) .gh-lp-menu { margin-left: 0; }
+:host([data-apple-glass]) .gh-action-sheet[data-side="me"] .gh-lp-menu { align-self: flex-end; }
+:host([data-apple-glass]) .gh-action-sheet .gh-lp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 15px 11px;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.11);
+  background: rgba(130, 124, 255, 0.08);
+}
+:host([data-apple-glass]) .gh-lp-when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: -0.41px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 235, 245, 0.66);
+}
+:host([data-apple-glass]) .gh-lp-when[data-unseen="1"] { color: #dfdcff; --gh-ag-eye: #292754; }
+:host([data-apple-glass]) .gh-lp-when svg { flex: none; }
+:host([data-apple-glass]) .gh-lp-seen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 18px;
+  font-size: 12.5px;
+  line-height: 15px;
+  letter-spacing: -0.41px;
+  color: rgba(235, 235, 245, 0.66);
+}
+:host([data-apple-glass]) .gh-lp-seen-left { display: inline-flex; align-items: center; gap: 5px; }
+:host([data-apple-glass]) .gh-lp-seen-left svg { color: #5ea6ff; }
+:host([data-apple-glass]) .gh-lp-seen-avs { display: inline-flex; align-items: center; }
+:host([data-apple-glass]) .gh-lp-seen-avs .gh-avatar {
+  box-sizing: border-box;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px;
+  border: 1.5px solid #20222c;
+  margin-left: -5px;
+}
+:host([data-apple-glass]) .gh-lp-seen-avs .gh-avatar:first-child { margin-left: 0; }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-list { padding: 0; }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item {
+  position: relative;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 15px;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.3px;
+  color: #ffffff;
+}
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item > svg.gh-ag-only { width: 17px; height: 17px; flex: none; color: currentColor; }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 0;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.09);
+}
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item[data-last="1"]::after,
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item:has(+ .gh-action-danger:not([style*="none"]))::after { display: block; }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item[data-last="1"]::after { display: none; }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item.gh-action-danger { color: #ff4d6a; border-top: 4px solid rgba(0, 0, 0, 0.28); }
+:host([data-apple-glass]) .gh-action-sheet .gh-action-item:active { background: rgba(255, 255, 255, 0.08); }
+
+/* Compact phone-scale fit (GHOST_SCALE=0.8 = 321.6px width) */
+@media (max-width: 350px) {
+  :host([data-apple-glass]) .gh-home-filters { padding: 2px 12px 10px; gap: 5px; }
+  :host([data-apple-glass]) .gh-filter-pill { height: 28px; padding: 0 10px; font-size: 12.5px; }
+  :host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-bar { left: 8px; right: 8px; height: 58px; padding: 4px; }
+  :host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn { height: 50px; min-height: 50px; }
+  :host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-btn span { font-size: 9.5px; }
+  :host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-tab-badge { right: 6px; top: 4px; }
+}
+
+/* ---- Native Liquid Glass (prototype a71) -------------------------------------------------------------------------
+   Only when the iOS 26 shell draws the fixed chrome itself (ui.js initNativeGlass sets data-native-glass; never on
+   iOS < 26, with Reduce Transparency, on desktop or in the rig). The web chrome stays in the layout, invisible and
+   without its CSS glass, so App.swift can lay real UIGlassEffect views over exactly the same places. */
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-tab-bar,
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-home-actions :is([data-act="home-search"], [data-act="new"]),
+:host([data-native-glass]) .gh-conv-header :is(.gh-back-wrap, .gh-header-title, .gh-glass-chat-actions),
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-composer > *,
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-composer > :is(.gh-composer-media-btns, .gh-composer-field, .gh-composer-send-wrap) > *, /* (display: contents in some themes) */
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="conv"] > :is(.gh-reply-bar, .gh-mention-box),
+:host([data-native-glass]) .gh-action-sheet :is(.gh-react-row, .gh-lp-menu) {
+  opacity: 0 !important;
+}
+/* a72: the native bar lays itself out (iOS 26 Messages' sizes) and tells ui.js its height; the web composer keeps
+   exactly that space so the thread, the typing row, the reply bar and @mentions end where the glass starts */
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-composer {
+  height: var(--gh-ng-composer, auto) !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: hidden;
+}
+:host([data-native-glass]) .gh-action-sheet :is(.gh-react-row, .gh-lp-menu, .gh-react-row *, .gh-lp-menu *),
+:host([data-native-glass]) .gh-action-sheet :is(.gh-react-row, .gh-lp-menu, .gh-react-row *, .gh-lp-menu *)::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:host([data-native-glass]) .gh-root:not(.gd-desktop) :is(.gh-tab-bar, .gh-tab-bar *, .gh-conv-header .gh-header *, .gh-composer *),
+:host([data-native-glass]) .gh-root:not(.gd-desktop) :is(.gh-tab-bar, .gh-tab-bar *, .gh-conv-header .gh-header *, .gh-composer *)::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* the top of the chat: only a subtle plain black fade (owner: no blur band, "a more subtle black fade"), ~55% under
+   the status bar falling smoothly to 0 by half the header row, so the clock stays readable and the thread runs under
+   the glass pills unblurred. A gradient, never a backdrop-filter (scroll cost). */
+:host([data-native-glass]) .gh-conv-header > .gh-header {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0.44) calc(var(--gh-safe-t) * 0.5),
+    rgba(0, 0, 0, 0.24) var(--gh-ag-top), rgba(0, 0, 0, 0.08) calc(var(--gh-ag-top) + 14px), rgba(0, 0, 0, 0) calc(var(--gh-ag-top) + 22px));
+}
+/* toasts float above the tab bar / composer (and the reply bar or @mentions over it), not behind them: in the iOS
+   app's CSS glass too (CI run 8: "Couldn't send that message" sat on the field) */
+:host([data-ios-shell]) .gh-root:not(.gd-desktop) .gh-toast { bottom: calc(var(--gh-safe-b) + 86px); }
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-toast {
+  bottom: max(calc(var(--gh-safe-b) + 86px), calc(var(--gh-ng-tail, 0px) + 14px));
+}
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-composer::after {
+  height: calc(46px + var(--gh-safe-b));
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.6) 0, rgba(0, 0, 0, 0.3) var(--gh-safe-b), rgba(0, 0, 0, 0) 100%);
+}
+/* the thread runs under the composer; --gh-ng-tail (ui.js) = the composer + reply/typing rows' height */
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="conv"] { justify-content: flex-end; }
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="conv"] > .gh-messages {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: calc(var(--gh-ng-tail, 0px) + 8px);
+}
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="conv"] > .gh-pinbar[data-show="1"] { margin-bottom: auto; }
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="conv"] > .gh-pinbar[data-show="1"] + .gh-messages {
+  position: relative;
+  padding-bottom: calc(var(--gh-safe-b) + 62px - var(--gh-ag-composer-h));
+}
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="conv"] > :is(.gh-typing-row, .gh-reply-bar, .gh-mention-box) {
+  position: relative;
+  z-index: 2;
+}
+
+/* a72: the inbox under real glass (owner: "you didn't make any of it the glass"). The native tab bar and header
+   buttons are UIGlassEffect, but the web page used to give them nothing to refract: the CSS design's 104pt black band
+   (its list mask) sat under the dock and the header was a 96% black strip above the list. Here the list runs under
+   both, like iOS 26: the header floats over it with only a subtle black fade under the status bar (no blur), the
+   bottom keeps only a light edge, and the first row starts below the header. */
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="home"] > .gh-home-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  /* the same subtle plain black fade as the chat's top (owner: no blur band at the top of either screen) */
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0.44) calc(var(--gh-safe-t) * 0.5),
+    rgba(0, 0, 0, 0.24) var(--gh-ag-top), rgba(0, 0, 0, 0.08) calc(var(--gh-ag-top) + 14px), rgba(0, 0, 0, 0) calc(var(--gh-ag-top) + 22px));
+}
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="home"] .gh-home-body > .gh-list {
+  padding-top: calc(var(--gh-ag-top) + 54px);
+  scroll-padding-top: calc(var(--gh-ag-top) + 54px);
+}
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-screen[data-screen="home"] .gh-search-sticky { top: calc(var(--gh-ag-top) + 54px); }
+:host([data-native-glass]) .gh-root:not(.gd-desktop) .gh-home-body::after {
+  height: calc(var(--gh-safe-b) + 48px);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0.22) var(--gh-safe-b), rgba(0, 0, 0, 0) 100%);
+}
+
+/* ---- a72: the iOS app's composer (CSS glass: iOS < 26, Reduce Transparency, Settings > Appearance > Native Glass off).
+   The camera lives in the + menu, the mic dictates, voice notes come from + > Voice Note. Desktop and the rig keep theirs. */
+:host([data-ios-shell]) .gh-root:not(.gd-desktop) .gh-composer [data-act="composer-camera"] { display: none !important; }
+.gh-plus-sheet { padding: 4px 10px calc(14px + var(--gh-safe-b)); gap: 2px; }
+.gh-plus-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 10px; border-radius: 14px;
+  font-size: 17px; font-weight: 500; color: var(--gh-text); background: none; text-align: left;
+}
+.gh-plus-disc { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.gh-plus-item[data-plus="camera"] .gh-plus-disc { background: #6b6b70; }
+.gh-plus-item[data-plus="photos"] .gh-plus-disc { background: #338cff; }
+.gh-plus-item[data-plus="stickers"] .gh-plus-disc { background: #ffb81a; }
+.gh-plus-item[data-plus="voice"] .gh-plus-disc { background: #ff4d4d; }
+.gh-rec-cancel, .gh-rec-send, .gh-rec-wave { display: none; }
+.gh-rec-bar[data-tap="1"] { right: 14px; padding: 0 4px 0 6px; }
+.gh-rec-bar[data-tap="1"] .gh-rec-hint { display: none; }
+.gh-rec-bar[data-tap="1"] :is(.gh-rec-cancel, .gh-rec-send) { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--gh-text); flex: none; }
+.gh-rec-bar[data-tap="1"] .gh-rec-send { width: 40px; height: 30px; border-radius: 15px; background: var(--gh-accent); color: #fff; }
+.gh-rec-bar[data-tap="1"] .gh-rec-wave, .gh-dict-bar .gh-rec-wave { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 2px; height: 26px; overflow: hidden; }
+.gh-rec-wave > i { width: 2.5px; border-radius: 2px; background: #ff6a61; flex: none; }
+.gh-dict-bar .gh-rec-wave > i { background: var(--gh-text); }
+.gh-dict-bar {
+  position: absolute; left: 8px; right: 8px; top: 6px; bottom: calc(6px + var(--gh-safe-b)); border-radius: 19px;
+  display: none; align-items: center; gap: 10px; padding: 0 4px 0 6px; background: var(--gh-bg-input); z-index: 3;
+}
+.gh-dict-bar[data-on="1"] { display: flex; animation: gh-fadein 0.15s ease; }
+.gh-composer:has(> .gh-dict-bar[data-on="1"]) > .gh-composer-field { opacity: 0; } /* (the glass bar is see-through) */
+.gh-dict-bar :is(.gh-dict-cancel, .gh-dict-done) { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--gh-text); flex: none; }
+.gh-dict-bar .gh-dict-done { width: 40px; height: 30px; border-radius: 15px; background: var(--gh-accent); color: #fff; }
+.gh-dict-time { font-variant-numeric: tabular-nums; font-size: 16px; }
+.gh-dict-note { flex: 1; color: var(--gh-text-secondary); font-size: 15px; display: none; }
+.gh-dict-bar:is([data-phase="transcribing"], [data-phase="idle"]) :is(.gh-rec-dot, .gh-dict-time, .gh-dict-wave, .gh-dict-done) { display: none; }
+.gh-dict-bar:is([data-phase="transcribing"], [data-phase="idle"]) .gh-dict-note { display: block; }
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-dict-bar {
+  left: 14px; right: 14px; top: 8px; bottom: calc(10px + var(--gh-safe-b)); border-radius: 21px;
+  background: var(--gh-ag-glass-solid); box-shadow: var(--gh-ag-glass-rim);
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-rec-bar[data-tap="1"] { right: 14px; }
+/* the CSS-glass composer's tap-to-record strips (+ > Voice Note, the mic's dictation) cover its whole 44pt row, + to
+   send, and what they cover steps aside (CI run 8: a thin strip floated over a still-visible field, + and mic, with a
+   square send on top of the round mic). Send/done = the native bar's blue 38x28 capsule. */
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) :is(.gh-rec-bar[data-tap="1"], .gh-dict-bar) {
+  left: 12px; right: 12px; top: 6px; bottom: max(calc(var(--gh-safe-b) - 11px), 7px);
+  border-radius: 22px; padding: 0 6px 0 4px;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer:has(> :is(.gh-rec-bar[data-tap="1"], .gh-dict-bar)[data-on="1"]) > :not(.gh-rec-bar):not(.gh-dict-bar),
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) .gh-composer:has(> :is(.gh-rec-bar[data-tap="1"], .gh-dict-bar)[data-on="1"]) > .gh-composer-media-btns > * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+:host([data-apple-glass]) .gh-root:not(.gd-desktop) :is(.gh-rec-bar[data-tap="1"] .gh-rec-send, .gh-dict-bar .gh-dict-done) {
+  width: 38px; height: 28px; min-width: 0; min-height: 0; border-radius: 14px;
+  background: #0a7aff; box-shadow: none;
+}

@@ -21,10 +21,15 @@ GLASS_APP_DIGEST = '6d1ed02e550fd9e561cbfc306d693adb0c304e8f5b7b5e9720ad05bba31f
 PHOTO_POLICY = 'owner-accepted-group-photo-1.19.10-timing-2026-12-08'
 PHOTO_APP_DIGEST = '75d1dfece7a1cf046fcec908a3bc72d6190119b9d43c6da93c0868d8d2747e4c'
 PHOTO_GENERATED_INFO_DIGEST = '0b94bd6f7a4aa4213bfc6b56f38820a4ff75a49b0f8ab3f7d10c684003addb14'
+# Combined Glass, separately approved after the best-effort scroll fix (2026-12-10).
+COMBINED_GLASS_POLICY = 'owner-accepted-combined-glass-1.20.0-timing-2026-12-10'
+COMBINED_GLASS_APP_DIGEST = '70cc361a8c97a4712b64085004e610162c5ca594c717b2be42780c03f9e4bf38'
+COMBINED_GLASS_GENERATED_INFO_DIGEST = 'b31a5ca4a42428607da9fe4b3f45eddcddd9a53a0a08cc8510ac25c1918c6b0d'
 # Exactly one policy per marketing version; any other version keeps the default no-red rule.
 OWNER_TIMING = {
     '1.19.9': {'policy': GLASS_POLICY, 'app': GLASS_APP_DIGEST, 'info': GLASS_GENERATED_INFO_DIGEST},
     '1.19.10': {'policy': PHOTO_POLICY, 'app': PHOTO_APP_DIGEST, 'info': PHOTO_GENERATED_INFO_DIGEST},
+    '1.20.0': {'policy': COMBINED_GLASS_POLICY, 'app': COMBINED_GLASS_APP_DIGEST, 'info': COMBINED_GLASS_GENERATED_INFO_DIGEST},
 }
 TIMING_CHECK = 'no scripted-scroll frame gap > 50ms'
 BASE_FILES = 'build-userscripts.py presence.js snap-clean.js gifs-find.js userscripts-adapter.js background.js glass.css mobile.css glass.js gifs-show.js gif-picker.js gif-anim.js'.split()
@@ -112,10 +117,11 @@ def deferred_shape(d, version):
         seen.add(f['case'])
 
 
+# Full gate result files: 44 before a72's iosglass suite (the pinned 1.19.x uploads), 46 since.
 def timing_metadata(request, version):
     if 'deferred_timing' not in request:
         return {}
-    if request.get('mode') not in ('full', 'release') or request.get('full_gate_results') != 44 or request.get('linux_checks', 0) <= 0:
+    if request.get('mode') not in ('full', 'release') or request.get('full_gate_results') not in (44, 46) or request.get('linux_checks', 0) <= 0:
         raise ValueError('deferred timing requires complete full evidence')
     deferred_shape(request['deferred_timing'], version)
     return {'deferred_timing': request['deferred_timing'], 'linux_request_sha256': json_digest(request)}
@@ -165,7 +171,7 @@ def validate(root):
     r = json.loads((root / 'ci/request.json').read_text())
     if r.get('schema') != 1 or r.get('mode') not in ('quick', 'full', 'release') or r.get('linux_checks', 0) <= 0 or r.get('digest') != digest(root):
         raise ValueError('invalid/stale public export request')
-    if r['mode'] != 'quick' and r.get('full_gate_results') != 44:
+    if r['mode'] != 'quick' and r.get('full_gate_results') not in (44, 46):
         raise ValueError('missing complete full gate evidence')
     if 'deferred_timing' in r:
         version = marketing_version(root)

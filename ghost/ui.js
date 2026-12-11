@@ -121,6 +121,10 @@
     compose: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    stickerNote: '<path d="M15 20H7.5A4.5 4.5 0 0 1 3 15.5v-8A4.5 4.5 0 0 1 7.5 3h9A4.5 4.5 0 0 1 21 7.5V14l-6 6z"/><path d="M15 20v-4.2a1.8 1.8 0 0 1 1.8-1.8H21"/>',
+    ghostMark: '<path d="M12 2.8c-4.5 0-7.8 3.4-7.8 8.2v7.6c0 .8.9 1.3 1.5.8l2-1.5c.5-.3 1.1-.3 1.5 0l2 1.5c.5.3 1.1.3 1.6 0l2-1.5c.5-.3 1.1-.3 1.5 0l2 1.5c.6.5 1.5 0 1.5-.8V11c0-4.8-3.3-8.2-7.8-8.2z" fill="currentColor" stroke="none"/><path d="M8.4 11.4c.5.6 1.5.6 2 0M13.6 11.4c.5.6 1.5.6 2 0" fill="none" stroke="#181822" stroke-width="1.6" stroke-linecap="round"/>',
+    chevRight: '<path d="M9 6l6 6-6 6"/>',
     chatsTab: '<path d="M21 12a8 8 0 01-11.8 7L4 20l1.2-4.8A8 8 0 1121 12z"/>',
     storiesTab: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>',
     settingsTab: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
@@ -146,6 +150,47 @@
     bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0012 3z"/>',
     games: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="17.8" cy="13.8" r=".9" fill="currentColor"/>',
   };
+  // Apple Glass (Combined Glass v6) draws a few controls with the design's own glyphs: viewBox, then the shapes
+  // (stroke = currentColor unless a shape says otherwise)
+  const AG_ICONS = {
+    search: ["0 0 18 18", '<circle cx="7.8" cy="7.8" r="5.4"/><path d="M12 12 15.8 15.8"/>', 1.85],
+    compose: ["0 0 20 20", '<path d="M11.2 3.2H5.4A2.2 2.2 0 0 0 3.2 5.4v9.2a2.2 2.2 0 0 0 2.2 2.2h9.2a2.2 2.2 0 0 0 2.2-2.2V8.8"/><path d="M15.4 2.5a1.5 1.5 0 0 1 2.1 2.1l-7.2 7.2-2.9.8.8-2.9 7.2-7.2z"/>', 1.8],
+    chev: ["0 0 12 12", '<path d="M4.2 2.4 7.8 6 4.2 9.6"/>', 2],
+    back: ["0 0 12 20", '<path d="M10 2.5 2.5 10 10 17.5"/>', 2.3],
+    video: ["0 0 22 16", '<rect x="1.4" y="2.2" width="13.2" height="11.6" rx="3"/><path d="M14.6 6.4 20.4 3.4v9.2l-5.8-3"/>', 1.75],
+    plus: ["0 0 18 18", '<path d="M9 3.2v11.6M3.2 9h11.6"/>', 2],
+    sticker: ["0 0 22 22", '<path d="M14 19.2H7.2A4.4 4.4 0 0 1 2.8 14.8V7.2a4.4 4.4 0 0 1 4.4-4.4h7.6a4.4 4.4 0 0 1 4.4 4.4V14l-5.2 5.2z"/><path d="M14 19.2V15.5a1.5 1.5 0 0 1 1.5-1.5h3.7"/>', 1.75],
+    camera: ["0 0 22 18", '<path d="M3.2 5.4h2.5l1.5-2.2h7.6l1.5 2.2h2.5A2 2 0 0 1 20.8 7.4v7.4a2 2 0 0 1-2 2H3.2a2 2 0 0 1-2-2V7.4a2 2 0 0 1 2-2z"/><circle cx="11" cy="10.9" r="3.2"/>', 1.75],
+    mic: ["0 0 18 20", '<rect x="6" y="1.8" width="6" height="10" rx="3"/><path d="M3.2 9.4a5.8 5.8 0 0 0 11.6 0M9 15.2v3M6.2 18.2h5.6"/>', 1.9],
+    play: ["0 0 12 14", '<path d="M1.4 1.3a.9.9 0 0 1 1.36-.77l8.5 5.2a.9.9 0 0 1 0 1.54l-8.5 5.2a.9.9 0 0 1-1.36-.77V1.3z" fill="currentColor" stroke="none"/>', 0],
+    pause: ["0 0 12 14", '<path d="M2 1.5h2.6v11H2zM7.4 1.5H10v11H7.4z" fill="currentColor" stroke="none"/>', 0],
+    reply: ["0 0 20 20", '<path d="M8 5 3 10l5 5"/><path d="M3 10h9a5 5 0 0 1 5 5v1"/>', 1.75],
+    copy: ["0 0 20 20", '<rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M13 7V5.2A2.2 2.2 0 0 0 10.8 3H5.2A2.2 2.2 0 0 0 3 5.2v5.6A2.2 2.2 0 0 0 5.2 13H7"/>', 1.7],
+    save: ["0 0 20 20", '<path d="M5.5 3h9a1.5 1.5 0 0 1 1.5 1.5v12.8l-6-3.7-6 3.7V4.5A1.5 1.5 0 0 1 5.5 3z"/>', 1.7],
+    star: ["0 0 20 20", '<path d="m10 2.6 2.3 4.7 5.2.7-3.8 3.6.9 5.2L10 14.3 5.4 16.8l.9-5.2L2.5 8l5.2-.7L10 2.6z"/>', 1.7],
+    trash: ["0 0 20 20", '<path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.8 10.2A1.8 1.8 0 0 0 8.1 17.3h3.8a1.8 1.8 0 0 0 1.8-1.6l.8-10.2"/>', 1.7],
+    check: ["0 0 16 16", '<path d="M3.2 8.4 6.5 11.7 13 4.5"/>', 2],
+    pin: ["0 0 20 20", '<path d="M7.5 3h5l-.8 5 2.8 2.8H5.5L8.3 8z"/><path d="M10 10.8V17"/>', 1.7],
+    sticky: ["0 0 20 20", '<circle cx="10" cy="10" r="7"/><path d="M7.4 8.6h.01M12.6 8.6h.01"/><path d="M7.2 11.8s1 1.6 2.8 1.6 2.8-1.6 2.8-1.6"/>', 1.7],
+    download: ["0 0 20 20", '<path d="M10 3v9.5"/><path d="M6 8.8l4 4 4-4"/><path d="M4.5 16.5h11"/>', 1.7],
+    undo: ["0 0 20 20", '<path d="M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/><path d="M7.2 4.8 3.5 8.5l3.7 3.7"/>', 1.7],
+    tabChats: ["0 0 24 24", '<path d="M21 11.8a8.4 8.4 0 0 1-12.3 7.4L3.6 20.4l1.3-4.9A8.4 8.4 0 1 1 21 11.8z" fill="currentColor" stroke="none"/>', 0],
+    tabCamera: ["0 0 24 24", '<path d="M3 8.6A2.6 2.6 0 0 1 5.6 6h1.9l1.3-1.8A1.6 1.6 0 0 1 10.1 3.5h3.8a1.6 1.6 0 0 1 1.3.7L16.5 6h1.9A2.6 2.6 0 0 1 21 8.6v9.3a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 17.9z"/><circle cx="12" cy="12.9" r="3.6"/>', 1.85],
+    tabGallery: ["0 0 24 24", '<rect x="3" y="4" width="18" height="16" rx="3.2"/><circle cx="9" cy="9.8" r="1.8"/><path d="M21 15.8l-5.2-5.2L6.5 20"/>', 1.85],
+    tabSettings: ["0 0 24 24", '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 1.8],
+    tabTikTok: ["0 0 24 24", '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18"/><path d="M8.5 3l2.5 5.5"/><path d="M14.5 3l2.5 5.5"/><path d="M10.4 12v5.2l4.4-2.6z" fill="currentColor" stroke="none"/>', 1.85],
+    screenshot: ["0 0 16 16", '<path d="M2.6 5.6V3.8c0-.7.5-1.2 1.2-1.2h1.8M10.4 2.6h1.8c.7 0 1.2.5 1.2 1.2v1.8M13.4 10.4v1.8c0 .7-.5 1.2-1.2 1.2h-1.8M5.6 13.4H3.8c-.7 0-1.2-.5-1.2-1.2v-1.8"/>', 1.4],
+    saved: ["0 0 16 16", '<path d="M4.2 2.4h7.6c.6 0 1 .4 1 1v10.4L8 10.9l-4.8 2.9V3.4c0-.6.4-1 1-1z"/>', 1.6],
+    unseen: ["0 0 20 20", '<path d="M10 2.2c-3.9 0-6.8 3-6.8 7.1v6.8c0 .7.8 1.1 1.3.7l1.8-1.3c.4-.3.9-.3 1.3 0l1.7 1.3c.4.3 1 .3 1.4 0l1.7-1.3c.4-.3.9-.3 1.3 0l1.8 1.3c.5.4 1.3 0 1.3-.7V9.3c0-4.1-2.9-7.1-6.8-7.1z" fill="currentColor" stroke="none"/><path d="M6.7 9.6c.45.55 1.35.55 1.8 0M11.5 9.6c.45.55 1.35.55 1.8 0" stroke="var(--gh-ag-eye, #292754)" stroke-width="1.5"/>', 0],
+  };
+  function agIcon(name, w, h, extraClass) {
+    const [vb, body, sw] = AG_ICONS[name];
+    const wrap = document.createElement("span");
+    wrap.innerHTML = `<svg viewBox="${vb}" width="${w}" height="${h || w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+    const svg = wrap.firstChild;
+    svg.setAttribute("class", "gh-ag-ic" + (extraClass ? " " + extraClass : ""));
+    return svg;
+  }
   function icon(name, size, extraClass) {
     const wrap = document.createElement("span");
     wrap.className = "gh-svg-wrap";
@@ -166,6 +211,7 @@
     h = h % 12; if (h === 0) h = 12;
     return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
   }
+  function fmtClockShort(ts) { return fmtClock(ts).replace(/ [AP]M$/, ""); } // v6's "9:34" on Snap pills
   const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function fmtRowTime(ts) {
@@ -495,6 +541,8 @@
     const boot = el("div", "gh-boot");
     boot.innerHTML = `<div class="gh-boot-logo"></div><div class="gh-spinner"></div>`;
     boot.querySelector(".gh-boot-logo").appendChild(icon("ghost", 40));
+    boot.setAttribute("role", "progressbar");
+    boot.setAttribute("aria-label", "Loading Ghost");
     root.appendChild(boot);
 
     const stack = el("div", "gh-stack");
@@ -552,6 +600,7 @@
     loadPrefs(ctx);
 
     initNavGesture(ctx);
+    try { initNativeGlass(ctx); } catch (e) { try { window.webkit.messageHandlers.dg.postMessage({ op: "trail", text: "GHOST ui native glass init failed: " + (e && e.message) }).catch(() => {}); } catch (e2) {} }
 
     function markReady(isReady) {
       const de = document.documentElement;
@@ -574,9 +623,27 @@
       const was = state.loggedIn;
       state.loggedIn = !!(data && data.loggedIn);
       state.me = (data && data.me) || state.me || null;
+      if (ctx.home) refreshHomeMeAvatar(ctx);
       if (was !== state.loggedIn) uiTrail("logged in: " + state.loggedIn + (data && data.storeFound === false ? " (store not found yet)" : ""));
       if (!state.loggedIn) { showLoggedOut(); return; }
       showLoggedIn();
+      // the loading screen's way out exists before the first load is awaited: a list that never answers (or a
+      // reveal asked for by applyConversations' 4s timer while it waits) can't keep it up (a72 CI: it hung)
+      if (!ctx.revealHome) {
+        // the fade is a CSS animation; hide the screen outright too, so a paused animation (the app inactive behind a
+        // system prompt at first launch: a72 CI) can't leave it standing
+        ctx.revealHome = () => {
+          boot.classList.add("gh-boot-fade"); markReady(true); boot.setAttribute("aria-hidden", "true");
+          setTimeout(() => { boot.style.display = "none"; }, 400);
+        };
+        setTimeout(() => {
+          if (boot.classList.contains("gh-boot-fade")) return;
+          uiTrail("loading screen forced away after 5s (list shown: " + !!state.listShown + ")");
+          state.listShown = true;
+          try { if (state.pendingList) applyConversations(ctx, state.pendingList); } catch (e) { uiTrail("list render failed: " + e.message + " | " + String(e.stack || "").split("\n")[0]); }
+          ctx.revealHome();
+        }, 5000);
+      }
       if (!state.homeReady) {
         try { await loadInitialData(ctx); } catch (e) { uiTrail("first load failed: " + (e && e.message || e)); }
       }
@@ -597,18 +664,16 @@
       notifyStart(ctx).catch((e) => uiTrail("notify start " + (e && e.message)));
       bdayStart(ctx);
       lsStart(ctx);
+      setInterval(() => agTickRows(ctx), 30e3); // Apple Glass rows say "5m", not a clock: keep them current
       api.friendRequests().then((r) => { ctx.friendReqCount = (r || []).length; }).catch(() => {});
-      ctx.revealHome = () => { boot.classList.add("gh-boot-fade"); markReady(true); };
+      // whatever happens with the list, the loading screen goes after 5s at most (device: it hung forever; above)
       if (state.listShown) ctx.revealHome();
-      // whatever happens with the list, never keep the loading screen longer than 5s (device: it hung forever)
-      setTimeout(() => {
-        if (boot.classList.contains("gh-boot-fade")) return;
-        uiTrail("loading screen forced away after 5s (list shown: " + !!state.listShown + ")");
-        state.listShown = true;
-        try { if (state.pendingList) applyConversations(ctx, state.pendingList); } catch (e) { uiTrail("list render failed: " + e.message + " | " + String(e.stack || "").split("\n")[0]); }
-        ctx.revealHome();
-      }, 5000);
     }
+    // boot notes for the trail until the loading screen is gone (a72: a first-launch hang on the CI simulator)
+    { let n = 0; const w = setInterval(() => {
+      if (boot.classList.contains("gh-boot-fade") || ++n > 15) { clearInterval(w); uiTrail("boot: " + (boot.classList.contains("gh-boot-fade") ? "revealed" : "still loading") + " after " + n * 2 + "s"); return; }
+      uiTrail("boot " + n * 2 + "s: loggedIn " + !!state.loggedIn + ", homeReady " + !!state.homeReady + ", listShown " + !!state.listShown + ", pending " + (state.pendingList ? state.pendingList.length : "-") + ", reveal " + !!ctx.revealHome + ", hidden " + document.hidden);
+    }, 2000); }
     // Until logged in, keep asking (a `ready` from the page world can be missed, and login finishes after load).
     setInterval(() => { if (!state.loggedIn) api.status().then(handleReady).catch(() => {}); }, 1500);
 
@@ -800,16 +865,26 @@
     screen.innerHTML = `
       <div class="gh-home-header">
         <div class="gh-home-nav-row">
+          <button class="gh-home-me gh-hit" data-act="home-profile" aria-label="Settings"></button>
           <button class="gh-edit-btn gh-hit">Edit</button>
           <div class="gh-collapsed-title">Chats</div>
-          <button class="gh-icon-btn gh-hit" data-act="new"></button>
+          <div class="gh-home-actions">
+            <button class="gh-icon-btn gh-hit" data-act="home-search" aria-label="Search chats"></button>
+            <button class="gh-icon-btn gh-hit" data-act="new"></button>
+          </div>
         </div>
         <div class="gh-large-title-row"><div class="gh-large-title">Chats</div></div>
       </div>
       <div class="gh-home-body">
         <div class="gh-ptr"><div class="gh-spinner"></div></div>
         <div class="gh-list gh-scroll">
-          <div class="gh-search-sticky"><div class="gh-search"></div><button class="gh-search-cancel"></button></div>
+          <div class="gh-search-sticky" data-open="0"><div class="gh-search"></div><button class="gh-search-cancel"></button></div>
+          <div class="gh-home-filters" role="tablist" aria-label="Filter chats">
+            <button class="gh-filter-pill" data-filter="all" data-on="1" type="button">All</button>
+            <button class="gh-filter-pill" data-filter="unread" data-on="0" type="button">Unread</button>
+            <button class="gh-filter-pill" data-filter="snaps" data-on="0" type="button">Snaps</button>
+            <button class="gh-filter-pill" data-filter="groups" data-on="0" type="button">Groups</button>
+          </div>
           <div class="gh-stories"></div>
         </div>
       </div>
@@ -821,21 +896,29 @@
         <button class="gh-tab-btn gh-hit" data-tab="tiktok"></button>
       </div>
     `;
+    const homeMeBtn = screen.querySelector('[data-act="home-profile"]');
+    homeMeBtn.appendChild(makeAvatar(ctx.state.me || { name: "Me" }, 34));
+    homeMeBtn.addEventListener("click", () => { haptic(); openSettings(ctx); });
+    const searchToggleBtn = screen.querySelector('[data-act="home-search"]');
+    searchToggleBtn.append(icon("search", 18, "gh-ag-hide"), agIcon("search", 16.5, 16.5, "gh-ag-only"));
     const newBtn = screen.querySelector('[data-act="new"].gh-icon-btn');
-    newBtn.appendChild(icon("compose"));
+    newBtn.append(icon("compose", 20, "gh-ag-hide"), agIcon("compose", 17, 17, "gh-ag-only"));
     newBtn.setAttribute("aria-label", "New message");
     const tabChats = screen.querySelector('[data-tab="chats"]');
-    tabChats.append(icon("chatsTab", 25), Object.assign(document.createElement("span"), { textContent: "Chats" }));
+    const chatsBadge = el("span", "gh-tab-badge");
+    chatsBadge.setAttribute("aria-hidden", "true");
+    chatsBadge.style.display = "none";
+    tabChats.append(icon("chatsTab", 25, "gh-ag-hide"), agIcon("tabChats", 21, 21, "gh-ag-only"), Object.assign(document.createElement("span"), { textContent: "Chats" }), chatsBadge);
     const tabStories = screen.querySelector('[data-tab="stories"]');
-    tabStories.append(icon("camera", 25), Object.assign(document.createElement("span"), { textContent: "Camera" }));
+    tabStories.append(icon("camera", 25, "gh-ag-hide"), agIcon("tabCamera", 21, 21, "gh-ag-only"), Object.assign(document.createElement("span"), { textContent: "Camera" }));
     tabStories.setAttribute("aria-label", "Camera");
     const tabGallery = screen.querySelector('[data-tab="gallery"]');
-    tabGallery.append(icon("gallery", 25), Object.assign(document.createElement("span"), { textContent: "Gallery" }));
+    tabGallery.append(icon("gallery", 25, "gh-ag-hide"), agIcon("tabGallery", 21, 21, "gh-ag-only"), Object.assign(document.createElement("span"), { textContent: "Gallery" }));
     tabGallery.setAttribute("aria-label", "Gallery");
     const tabSettings = screen.querySelector('[data-tab="settings"]');
-    tabSettings.append(icon("settingsTab", 25), Object.assign(document.createElement("span"), { textContent: "Settings" }));
+    tabSettings.append(icon("settingsTab", 25, "gh-ag-hide"), agIcon("tabSettings", 21, 21, "gh-ag-only"), Object.assign(document.createElement("span"), { textContent: "Settings" }));
     const tabTikTok = screen.querySelector('[data-tab="tiktok"]');
-    tabTikTok.append(icon("reels", 25), Object.assign(document.createElement("span"), { textContent: "TikTok" }));
+    tabTikTok.append(icon("reels", 25, "gh-ag-hide"), agIcon("tabTikTok", 21, 21, "gh-ag-only"), Object.assign(document.createElement("span"), { textContent: "TikTok" }));
     tabTikTok.setAttribute("aria-label", "TikTok");
     const search = screen.querySelector(".gh-search");
     search.appendChild(icon("search", 16));
@@ -851,6 +934,8 @@
     const cancelBtn = screen.querySelector(".gh-search-cancel");
     cancelBtn.textContent = "Cancel";
     cancelBtn.setAttribute("aria-label", "Cancel search");
+    const filtersEl = screen.querySelector(".gh-home-filters");
+    const snapsFilterBtn = filtersEl.querySelector('[data-filter="snaps"]');
 
     const list = screen.querySelector(".gh-list");
     const storiesEl = screen.querySelector(".gh-stories");
@@ -907,11 +992,29 @@
       openGallery(ctx);
     });
     tabStories.addEventListener("click", () => { openCamera(ctx, {}); }); // the middle tab is the snap camera now
-    input.addEventListener("input", () => { home.query = input.value.trim().toLowerCase(); renderHomeList(ctx); });
+    input.addEventListener("input", () => {
+      if (input.value) searchSticky.dataset.open = "1";
+      home.query = input.value.trim().toLowerCase();
+      renderHomeList(ctx);
+    });
     // iOS search-bar behaviour: a "Cancel" button slides in beside the field while it's active (focused or
     // holds text) and slides back out once it's empty and unfocused again.
-    input.addEventListener("focus", () => { searchSticky.dataset.active = "1"; });
-    input.addEventListener("blur", () => { if (!input.value) searchSticky.dataset.active = "0"; });
+    input.addEventListener("focus", () => { searchSticky.dataset.active = "1"; searchSticky.dataset.open = "1"; });
+    input.addEventListener("blur", () => { if (!input.value) { searchSticky.dataset.active = "0"; searchSticky.dataset.open = "0"; } });
+    searchToggleBtn.addEventListener("click", () => {
+      haptic("light");
+      const open = searchSticky.dataset.open === "1";
+      if (open && !input.value) {
+        searchSticky.dataset.open = "0";
+        searchSticky.dataset.active = "0";
+        input.blur();
+      } else {
+        searchSticky.dataset.open = "1";
+        searchSticky.dataset.active = "1";
+        list.scrollTo({ top: 0, behavior: "smooth" });
+        input.focus();
+      }
+    });
     cancelBtn.addEventListener("click", () => {
       haptic("light");
       input.value = "";
@@ -919,9 +1022,18 @@
       renderHomeList(ctx);
       input.blur();
       searchSticky.dataset.active = "0";
+      searchSticky.dataset.open = "0";
     });
 
-    const home = { screen, list, storiesEl, input, ptr, rows: new Map(), query: "" };
+    const home = { screen, list, storiesEl, input, ptr, rows: new Map(), query: "", filter: "all", filtersEl, snapsFilterBtn, chatsBadge, meBtn: homeMeBtn };
+    filtersEl.addEventListener("click", (e) => {
+      const b = e.target.closest(".gh-filter-pill");
+      if (!b || !b.dataset.filter) return;
+      haptic("light");
+      home.filter = b.dataset.filter;
+      for (const p of filtersEl.querySelectorAll(".gh-filter-pill")) p.dataset.on = p === b ? "1" : "0";
+      renderHomeList(ctx);
+    });
     let scrollScheduled = false;
     list.addEventListener("scroll", () => {
       if (scrollScheduled) return;
@@ -1019,7 +1131,13 @@
     setPref(ctx, "customAvatars", all);
     refreshAvatars(ctx);
   }
+  function refreshHomeMeAvatar(ctx) {
+    if (!ctx || !ctx.home || !ctx.home.meBtn) return;
+    const me = (ctx.state && ctx.state.me) || { name: "Me" };
+    ctx.home.meBtn.replaceChildren(makeAvatar(me, 34));
+  }
   function refreshAvatars(ctx) {
+    refreshHomeMeAvatar(ctx);
     try { renderHomeList(ctx); } catch (e) {}
     const cd = ctx.state.currentConvId && ctx.state.convById.get(ctx.state.currentConvId);
     if (cd) updateConvHeader(ctx, cd);
@@ -1121,6 +1239,7 @@
       screenshot: `<path d="M2.2 5.2h8.6M8.4 2.8l2.4 2.4-2.4 2.4M13.8 10.8H5.2M7.6 8.4l-2.4 2.4 2.4 2.4" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
       replay: `<path d="M12.6 8a4.6 4.6 0 11-1.4-3.3M11.4 1.9v2.9H8.5" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
       failed: `<circle cx="8" cy="8" r="5.6" fill="none" stroke="${color}" stroke-width="1.7"/><path d="M8 5v3.4M8 10.7v.1" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>`,
+      chat: `<path d="M3.2 2.8h9.6a1.6 1.6 0 0 1 1.6 1.6v6.4a1.6 1.6 0 0 1-1.6 1.6H6.6L3.4 14.5v-2.1h-.2a1.6 1.6 0 0 1-1.6-1.6V4.4a1.6 1.6 0 0 1 1.6-1.6z" fill="${f}" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/>`,
       phone: `<path d="M13.4 10.9v1.6a1.3 1.3 0 01-1.4 1.3 12.8 12.8 0 01-5.6-2 12.6 12.6 0 01-3.9-3.9A12.8 12.8 0 01.5 2.3 1.3 1.3 0 011.8 1h1.6a1.3 1.3 0 011.3 1.1c.1.6.2 1.2.4 1.7a1.3 1.3 0 01-.3 1.4l-.7.7a10.3 10.3 0 003.9 3.9l.7-.7a1.3 1.3 0 011.4-.3c.5.2 1.1.3 1.7.4a1.3 1.3 0 011.1 1.3z" transform="translate(1.2 .6)" fill="${f}" stroke="${color}" stroke-width="1.3" stroke-linejoin="round"/>`,
     };
     const wrap = document.createElement("span");
@@ -1171,7 +1290,7 @@
       text = (word ? word + " \u00b7 " : "") + you + body;
       emph = st.status === "new" ? color : null;
     }
-    return { text, glyph: statusGlyph(shape, glyphColor, filled), emph };
+    return { text, glyph: statusGlyph(shape, glyphColor, filled), emph, shape, filled, st, fromMe: !!p.fromMe };
   }
   function previewLine(conv) {
     const p = conv.preview || { kind: "none" };
@@ -1207,9 +1326,33 @@
     const pins = pref("pinnedChats") || [], hidden = new Set(pref("hiddenChats") || []);
     const byId = new Map(ctx.state.conversations.map((c) => [c.id, c]));
     const ordered = [...pins.map((id) => byId.get(id)).filter(Boolean), ...ctx.state.conversations.filter((c) => !pins.includes(c.id))];
+    const isUnreadConv = (c) => !!(c.unreadCount > 0 || c.hasUnreadSnap || (c.preview && c.preview.state && c.preview.state.status === "new" && !c.preview.fromMe));
+    const isSnapConv = (c) => !!(c.hasUnreadSnap || (c.preview && c.preview.state && c.preview.state.media === "snap" && c.preview.state.status === "new" && !c.preview.fromMe));
+    let unreadTotal = 0, snapTotal = 0;
+    for (const c of ctx.state.conversations) {
+      if (hidden.has(c.id)) continue;
+      if (isUnreadConv(c)) unreadTotal++;
+      if (isSnapConv(c)) snapTotal++;
+    }
+    if (home.snapsFilterBtn) {
+      home.snapsFilterBtn.innerHTML = snapTotal > 0 ? `Snaps <span class="gh-filter-sep">·</span> ${snapTotal}` : "Snaps";
+    }
+    if (home.chatsBadge) {
+      if (unreadTotal > 0) {
+        home.chatsBadge.dataset.count = unreadTotal > 99 ? "99+" : String(unreadTotal);
+        home.chatsBadge.style.display = "";
+      } else {
+        delete home.chatsBadge.dataset.count;
+        home.chatsBadge.style.display = "none";
+      }
+    }
+    const flt = home.filter || "all";
     for (const conv of ordered) {
       if (q && !(conv.title || "").toLowerCase().includes(q)) continue;
       if (!q && hidden.has(conv.id)) continue;
+      if (!q && flt === "unread" && !isUnreadConv(conv)) continue;
+      if (!q && flt === "snaps" && !isSnapConv(conv)) continue;
+      if (!q && flt === "groups" && !conv.isGroup) continue;
       seen.add(conv.id);
       let row = home.rows.get(conv.id);
       if (!row) { row = buildHomeRow(ctx, conv); home.rows.set(conv.id, row); }
@@ -1371,6 +1514,87 @@
     const f = el("div", "gh-set-group-foot"); f.textContent = "Hidden chats stay in Snapchat; they just leave this list. Searching still finds them."; s.sheet.appendChild(f);
     openSheetGeneric(s.backdrop, s.sheet);
   }
+  // ---- Apple Glass (Combined Glass v6) chat rows: "2m ›" times, "New Snap · Tap to view" lines, "Typing…" ----
+  function isAppleGlass() { return pref("theme") === "appleGlass"; }
+  function firstName(name) { return String(name || "").trim().split(/\s+/)[0] || String(name || ""); }
+  // v6's Snapchat glyphs, drawn exactly as Round 7's snaps.js: rounded square (received Snap), arrow (sent), bubble
+  // (chat), screenshot corners, saved bookmark. The stroke scales with the size the way the mockup's does.
+  function agGlyph(shape, color, filled, size) {
+    const sw = (1.75 * 16 / size).toFixed(2), c = color || "currentColor";
+    const fs = (f) => f ? `fill="${c}"` : `fill="none" stroke="${c}" stroke-width="${sw}"`;
+    const g = {
+      square: `<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.6" ${fs(filled)}/>`,
+      arrow: `<path d="M2.4 2.4 13.8 8 2.4 13.6 4.4 8z" stroke-linejoin="round" ${filled ? `fill="${c}" stroke="${c}" stroke-width="1.1"` : fs(false)}/>`,
+      chat: `<path d="M3.2 2.8h9.6a1.6 1.6 0 0 1 1.6 1.6v6.4a1.6 1.6 0 0 1-1.6 1.6H6.6L3.4 14.5v-2.1h-.2a1.6 1.6 0 0 1-1.6-1.6V4.4a1.6 1.6 0 0 1 1.6-1.6z" stroke-linejoin="round" ${fs(filled)}/>`,
+      screenshot: `<g fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 5.6V3.8c0-.7.5-1.2 1.2-1.2h1.8M10.4 2.6h1.8c.7 0 1.2.5 1.2 1.2v1.8M13.4 10.4v1.8c0 .7-.5 1.2-1.2 1.2h-1.8M5.6 13.4H3.8c-.7 0-1.2-.5-1.2-1.2v-1.8"/></g>`,
+      saved: `<path d="M4.2 2.4h7.6c.6 0 1 .4 1 1v10.4L8 10.9l-4.8 2.9V3.4c0-.6.4-1 1-1z" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`,
+    }[shape];
+    if (!g) { const o = statusGlyph(shape, c, filled); o.classList.add("gh-ag-glyph"); return o; } // replay, failed, phone: Ghost's own
+    const wrap = document.createElement("span");
+    wrap.className = "gh-status-glyph gh-ag-glyph";
+    wrap.innerHTML = `<svg viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true">${g}</svg>`;
+    return wrap;
+  }
+  const AG_TONE = { red: SNAP_RED, purple: "#a855f7", blue: CHAT_BLUE, grey: "rgba(235,235,245,0.55)" };
+  // v6 shows how long ago, not the clock: now, 5m, 3h, Yesterday, Tue, Dec 3 (refreshed each minute, agTickRows)
+  function fmtRowAgo(ts) {
+    const now = Date.now(), min = Math.floor(Math.max(0, now - ts) / 60e3);
+    if (min < 1) return "now";
+    if (min < 60) return min + "m";
+    if (min < 24 * 60 && startOfDay(ts) === startOfDay(now)) return Math.floor(min / 60) + "h";
+    if (startOfDay(now) - startOfDay(ts) === DAY_MS) return "Yesterday";
+    if (min < 24 * 60) return Math.floor(min / 60) + "h";
+    return fmtRowTime(ts);
+  }
+  function agSetRowTime(rowEl, ts) {
+    const t = rowEl.querySelector(".gh-row-time");
+    rowEl._ts = ts;
+    if (!isAppleGlass()) { t.textContent = fmtRowTime(ts); return; }
+    let span = t.querySelector(":scope > .gh-row-ago");
+    if (!span) {
+      t.textContent = "";
+      span = el("span", "gh-row-ago");
+      t.append(span, agIcon("chev", 10, 10, "gh-row-chev"));
+    }
+    span.textContent = fmtRowAgo(ts);
+  }
+  function agTickRows(ctx) {
+    if (!isAppleGlass() || !ctx.home || document.hidden) return;
+    for (const [, row] of ctx.home.rows) if (row.el._ts) { const s = row.el.querySelector(".gh-row-ago"); if (s) { const v = fmtRowAgo(row.el._ts); if (s.textContent !== v) s.textContent = v; } }
+  }
+  // the row's second line in v6's words: a status glyph (coloured while new, grey once read), the status word in its
+  // Snapchat colour, then "· detail" (the message, "Tap to view", "with sound"). false = not a status line: the
+  // ordinary preview is drawn instead (chatRowStyle "preview", or nothing Snapchat-like to say)
+  function agPreview(previewEl, conv, typing) {
+    previewEl.replaceChildren();
+    if (typing) {
+      previewEl.dataset.tone = "typing";
+      const g = agGlyph("chat", AG_TONE.blue, false, 13);
+      const w = el("span", "gh-ag-label"); w.textContent = "Typing\u2026";
+      previewEl.append(g, w);
+      return true;
+    }
+    const line = previewLine(conv);
+    if (!line.glyph || !line.st) return false;
+    const st = line.st;
+    let label = line.text || "", detail = "";
+    const i = label.indexOf(" \u00b7 ");
+    if (i > 0) { detail = label.slice(i + 3); label = label.slice(0, i); }
+    const fresh = st.status === "new" && !line.fromMe;
+    const tone = fresh ? (st.media === "snap" ? (st.audio ? "purple" : "red") : st.media === "call" ? "red" : "blue") : "grey";
+    if (fresh && st.media === "snap" && !detail && pref("chatRowStyle") !== "status") detail = st.audio ? "with sound" : "Tap to view";
+    if (st.status === "screenshot" && !line.fromMe && label === STATUS_WORD.screenshot) label = "Took a screenshot";
+    previewEl.dataset.tone = tone;
+    const g = agGlyph(line.shape, AG_TONE[tone], line.filled, 13);
+    const w = el("span", "gh-ag-label"); w.textContent = label;
+    previewEl.append(g, w);
+    if (detail) {
+      const sep = el("span", "gh-ag-sep"); sep.textContent = "\u00b7";
+      const d = el("span", "gh-ag-detail"); d.textContent = detail;
+      previewEl.append(" ", sep, " ", d); // the spaces only keep its text "New Chat · hi" (a flex row drops them)
+    }
+    return true;
+  }
   function updateHomeRow(row, conv) {
     const rowEl = row.el;
     const sig = avatarSig(conv);
@@ -1384,12 +1608,17 @@
     }
     lsSyncDot(rowEl.querySelector(".gh-row-avatar-wrap"), convAvatarUser(conv));
     rowEl.dataset.unread = conv.unreadCount > 0 || conv.hasUnreadSnap ? "1" : "0";
+    const pst = conv.preview && conv.preview.state;
+    rowEl.dataset.accent = (pst && pst.media === "snap") ? (pst.audio ? "purple" : "red") : (conv.hasUnreadSnap ? "red" : "blue");
     rowEl.querySelector(".gh-row-name").textContent = conv.title || "Unknown";
     bdaySyncCake(rowEl.querySelector(".gh-row-top"), rowEl.querySelector(".gh-row-name"), !conv.isGroup && conv.participants && conv.participants[0]);
-    rowEl.querySelector(".gh-row-time").textContent = fmtRowTime(conv.lastActivityTs || Date.now());
+    agSetRowTime(rowEl, conv.lastActivityTs || Date.now());
     const previewEl = rowEl.querySelector(".gh-row-preview");
     const typing = row.typing;
-    if (typing) {
+    delete previewEl.dataset.tone;
+    if (isAppleGlass() && agPreview(previewEl, conv, typing)) {
+      // Apple Glass (Combined Glass v6): glyph + coloured status word · detail, set by agPreview
+    } else if (typing) {
       previewEl.innerHTML = "";
       const dots = el("span", "gh-row-dots");
       dots.innerHTML = "<span></span><span></span><span></span>";
@@ -1455,6 +1684,263 @@
   }
 
   // =====================================================================================================
+  // NATIVE LIQUID GLASS (a71, finished in a72). Only in the iOS 26 shell: App.swift sets window.__ghostNativeGlass
+  // (never on iOS < 26, with Reduce Transparency, on Ghost desktop or in the web rig). Apple Glass then hides its own
+  // CSS glass for the fixed chrome (tab bar, inbox search/new, chat header, composer, reply bar, @mention list) but
+  // keeps those elements in the layout, invisible, and this reports what they show (and where the tab bar and header
+  // sit at rest); App.swift draws real UIGlassEffect views. The composer is laid out natively (iOS 26 Messages' bar)
+  // and tells us its height (composerSize), so the invisible web composer keeps exactly that space. The screens' slide
+  // goes straight to App.swift as it happens (nativeGlassNav), not through the poll. Taps, text, the + menu and voice
+  // notes come back through window.__ghostNG. Settings > Appearance > Native Glass off = the CSS glass.
+  // =====================================================================================================
+  function iosShell() { return typeof window.__ghostNativeGlass === "boolean"; }
+  function initNativeGlass(ctx) {
+    if (!iosShell()) return; // only the iOS shell defines it (false on iOS < 26)
+    const host = ctx.host, conv = ctx.conv, home = ctx.home;
+    host.setAttribute("data-ios-shell", "");
+    conv.screen.querySelector('[data-act="composer-gallery"]').setAttribute("aria-label", "More"); // (the + menu: Camera, Photos, Stickers, Voice Note)
+    const post = (msg) => { try { window.webkit.messageHandlers.dg.postMessage(msg).catch(() => {}); } catch (e) {} };
+    let on = false, last = "", burstUntil = 0, rafOn = false, timer = null, composerCss = 0;
+    const wanted = () => window.__ghostNativeGlass === true && window.__ghostReduceTransparency !== true && pref("theme") === "appleGlass" && pref("nativeGlass") !== false && !gdOn();
+    const q = (root, sel) => root && root.querySelector(sel);
+    const r1 = (v) => Math.round(v * 10) / 10;
+    // iOS WebKit gives boxes inside the zoomed Ghost host in its own (unzoomed) CSS px, the rig's WebKit in page px:
+    // zf maps either onto the page (the root fills the viewport's width)
+    let zf = 1;
+    const zoomFactor = () => { const w = ctx.root.getBoundingClientRect().width; zf = w > 0 ? Math.round(innerWidth / w * 1000) / 1000 : 1; };
+    const rectOf = (e, dx) => { const r = e.getBoundingClientRect(); return [r1((r.x - (dx || 0)) * zf), r1(r.y * zf), r1(r.width * zf), r1(r.height * zf)]; };
+    // a screen's slide (in its own px): rects are reported at rest, App.swift moves its layer by the slide itself
+    const slideOf = (screen) => screen.getBoundingClientRect().left - ctx.root.getBoundingClientRect().left;
+    const moving = () => !!ctx.state.screensMoving || (ctx.state.navProgress !== 0 && ctx.state.navProgress !== 1);
+    // on screen and on top: nothing (a sheet, the shade, the long-press layer...) covers its middle
+    const shown = (e) => {
+      if (!e || !e.isConnected) return false;
+      const r = e.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top * zf >= innerHeight || r.right <= 0 || r.left * zf >= innerWidth) return false;
+      const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+      const inside = (x, y) => { const hit = ctx.shadow.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, x)), Math.min(innerHeight - 1, Math.max(0, y))); return !!hit && (hit === e || e.contains(hit)); };
+      return inside(cx, cy) || (zf !== 1 && inside(cx * zf, cy * zf));
+    };
+    const visible = (e) => { if (!e || !e.isConnected) return false; const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && e.getClientRects().length > 0; };
+    // while the screens move nothing is checked for covers (the slide itself would "cover" it)
+    const up = (e) => moving() ? visible(e) : shown(e);
+    const imgOf = (e) => { if (!e) return null; const s = e.currentSrc || e.src || ""; return s && !/^blob:/.test(s) ? s : null; };
+    function tabState(dx) {
+      const bar = q(home.screen, ".gh-tab-bar");
+      const btns = bar ? [...bar.querySelectorAll(".gh-tab-btn")].filter(visible) : [];
+      if (!bar || !btns.length || !btns.some(up)) return null;
+      return {
+        rect: rectOf(bar, dx),
+        items: btns.map((b) => {
+          const badge = q(b, ".gh-tab-badge");
+          return { tab: b.dataset.tab, rect: rectOf(b, dx), active: b.dataset.active === "1", label: (q(b, "span:not(.gh-tab-badge)") || {}).textContent || "",
+            badge: badge && badge.style.display !== "none" ? (badge.dataset.count || badge.textContent) : "" };
+        }),
+      };
+    }
+    function homeState(dx) {
+      const search = q(home.screen, '.gh-home-actions [data-act="home-search"]'), add = q(home.screen, '.gh-home-actions [data-act="new"]');
+      const st = { search: up(search) ? rectOf(search, dx) : null, new: up(add) ? rectOf(add, dx) : null };
+      return st.search || st.new ? st : null;
+    }
+    function headerState(dx) {
+      const H = q(conv.screen, ".gh-header");
+      const back = q(H, '[data-act="back"]'), title = q(H, ".gh-header-title"), action = q(H, ".gh-glass-chat-actions");
+      if (!H || !up(back) && !up(title)) return null;
+      const badge = q(H, ".gh-back-badge");
+      const avs = title ? [...title.querySelectorAll(".gh-glass-title-avatar img")].map(imgOf).filter(Boolean).slice(0, 2) : [];
+      return {
+        back: { rect: rectOf(back, dx), badge: badge && badge.dataset.empty !== "1" ? badge.textContent.trim() : "" },
+        title: title ? { rect: rectOf(title, dx), name: conv.nameEl.textContent, sub: conv.subEl.textContent.trim(), unseen: !!q(conv.subEl, ".gh-unseen-mini"), avatars: avs } : null,
+        action: action && visible(action) ? { rect: rectOf(action, dx) } : null,
+      };
+    }
+    function composerState() {
+      const C = q(conv.screen, ".gh-composer");
+      if (!C || !up(C)) return null;
+      const v = conv.voice && conv.voice.state ? conv.voice.state() : null;
+      const box = conv.mentionBox, people = box && box.dataset.open === "1" ? box._people || [] : [];
+      return {
+        text: conv.textarea.value, placeholder: conv.textarea.placeholder || "Message", sendOnReturn: !!pref("sendOnReturn"),
+        voiceNote: v && v.recording ? { time: v.time, levels: v.levels } : null,
+        reply: conv.replyBar.dataset.show === "1" ? { name: q(conv.replyBar, ".gh-reply-bar-name").textContent, text: q(conv.replyBar, ".gh-reply-bar-text").textContent } : null,
+        mentions: people.map((p, i) => { const row = box.querySelectorAll(".gh-mention-row")[i]; return { name: p.name || p.username, user: p.username, avatar: p.ai ? null : imgOf(row && q(row, "img")) }; }),
+      };
+    }
+    // the long-press layer (v6): the reactions tray and the menu become glass; the lifted message stays web-drawn
+    function pressState() {
+      const s = ctx.actionSheet;
+      if (!s || s.sheet.dataset.open !== "1") return null;
+      const row = s.reactRow, menu = q(s.sheet, ".gh-lp-menu"), head = q(s.sheet, ".gh-lp-head"), more = q(row, ".gh-react-more");
+      const tray = visible(row) && shown(row) ? {
+        rect: rectOf(row),
+        items: [...row.querySelectorAll(".gh-react-emoji")].filter(visible).map((b) => ({ rect: rectOf(b), img: imgOf(q(b, "img")), emoji: b.dataset.emoji, mine: b.dataset.mine === "1" })),
+        more: more && visible(more) ? rectOf(more) : null,
+      } : null;
+      const items = menu ? [...menu.querySelectorAll(".gh-action-item")].filter(visible) : [];
+      const list = visible(menu) && items.some(shown) ? {
+        rect: rectOf(menu),
+        head: visible(head) && head.textContent.trim() ? { rect: rectOf(head), lines: head.innerText.split("\n").map((t) => t.trim()).filter(Boolean).slice(0, 2),
+          avatars: [...head.querySelectorAll("img")].map(imgOf).filter(Boolean).slice(0, 3) } : null,
+        rows: items.map((it) => ({ act: it.dataset.act, rect: rectOf(it), label: (q(it, "span") || {}).textContent || "", danger: it.classList.contains("gh-action-danger") })),
+      } : null;
+      return tray || list ? { tray, menu: list } : null;
+    }
+    // native mode: the message list runs under the composer (its glass needs something to bend); its bottom padding
+    // keeps the last message above the bar, the reply bar, @mentions and the typing row
+    function sizeTail() {
+      const C = q(conv.screen, ".gh-composer");
+      if (!C) return;
+      const sb = conv.screen.getBoundingClientRect().bottom;
+      let top = C.getBoundingClientRect().top;
+      for (const e of [conv.typingRow, conv.replyBar, q(conv.screen, ".gh-mention-box")]) if (visible(e)) top = Math.min(top, e.getBoundingClientRect().top);
+      const tail = Math.max(0, (sb - top) * zf * pagePxToLocal());
+      const v = Math.round(tail) + "px";
+      if (host.style.getPropertyValue("--gh-ng-tail") !== v) {
+        const m = conv.messages, atEnd = m.scrollHeight - m.scrollTop - m.clientHeight < 4;
+        host.style.setProperty("--gh-ng-tail", v);
+        if (atEnd) m.scrollTop = m.scrollHeight;
+      }
+    }
+    const navOf = () => {
+      const w = ctx.root.getBoundingClientRect().width || 1;
+      return { conv: Math.round(slideOf(conv.screen) / w * 1000) / 1000, home: Math.round(slideOf(home.screen) / w * 1000) / 1000 };
+    };
+    function report() {
+      if (!on) return;
+      zoomFactor();
+      sizeTail();
+      const hx = slideOf(home.screen), cx = slideOf(conv.screen);
+      const state = { on: true, vw: innerWidth, vh: innerHeight, nav: moving() ? null : navOf(), tab: tabState(hx), home: homeState(hx), header: headerState(cx), composer: composerState(), press: pressState() };
+      const s = JSON.stringify(state);
+      if (s === last) return;
+      last = s;
+      post({ op: "nativeGlass", state });
+    }
+    const frame = () => { report(); if (performance.now() < burstUntil) requestAnimationFrame(frame); else rafOn = false; };
+    const burst = (ms) => { burstUntil = Math.max(burstUntil, performance.now() + (ms || 700)); if (!rafOn && on) { rafOn = true; requestAnimationFrame(frame); } };
+    // the screens' slide, straight from the code that moves them (initNavGesture / navigateTo): shares of the width
+    ctx.ngNav = (convX, homeX, animate) => {
+      if (!on) return;
+      const ms = animate && !host.hasAttribute("data-reduce-motion") ? 380 : 0;
+      post({ op: "nativeGlassNav", conv: Math.round(convX * 1000) / 1000, home: Math.round(homeX * 1000) / 1000, ms });
+      burst(ms + 300);
+    };
+    function apply() {
+      const want = wanted();
+      if (want === on) return;
+      on = want;
+      host.toggleAttribute("data-native-glass", on);
+      // VoiceOver reads the native glass controls; their invisible web twins step aside
+      const twins = [q(home.screen, ".gh-tab-bar"), q(home.screen, ".gh-home-actions"), ...["back-wrap", "header-title", "glass-chat-actions"].map((c) => q(conv.screen, ".gh-" + c)),
+        q(conv.screen, ".gh-composer"), conv.replyBar, conv.mentionBox];
+      for (const t of twins) if (t) { if (on) t.setAttribute("aria-hidden", "true"); else t.removeAttribute("aria-hidden"); }
+      clearInterval(timer); timer = null; last = "";
+      if (on) { timer = setInterval(report, 150); burst(1000); if (composerCss) host.style.setProperty("--gh-ng-composer", composerCss * pagePxToLocal() + "px"); }
+      else { host.style.removeProperty("--gh-ng-tail"); host.style.removeProperty("--gh-ng-composer"); post({ op: "nativeGlass", state: { on: false } }); }
+    }
+    for (const t of ["touchstart", "touchmove", "touchend", "click", "transitionstart", "animationstart", "input"]) ctx.shadow.addEventListener(t, () => burst(), { capture: true, passive: true });
+    window.addEventListener("resize", () => burst(900));
+    window.addEventListener("ghostNativeGlass", apply);
+    window.addEventListener("ghostReduceTransparency", apply);
+    // the web field never takes the keyboard in native mode: a focus from Ghost's own code (reply, edit) hands it on
+    conv.textarea.addEventListener("focus", () => { if (on) { conv.textarea.blur(); post({ op: "nativeGlassFocus" }); } });
+    // a touch on the thread puts the keyboard away, as in Messages
+    conv.messages.addEventListener("touchstart", () => { if (on) post({ op: "nativeGlassBlur" }); }, { passive: true });
+    const tapTargets = {
+      back: () => q(conv.screen, '[data-act="back"]'), title: () => q(conv.screen, ".gh-glass-title-hit"), action: () => q(conv.screen, ".gh-glass-chat-actions"),
+      sticker: () => q(conv.screen, '[data-act="emoji"]'), send: () => conv.sendBtn, "reply-close": () => q(conv.replyBar, ".gh-reply-bar-close"),
+      "home-search": () => q(home.screen, '.gh-home-actions [data-act="home-search"]'), "home-new": () => q(home.screen, '.gh-home-actions [data-act="new"]'),
+    };
+    window.__ghostNG = {
+      tap(id) {
+        const sheet = ctx.actionSheet && ctx.actionSheet.sheet;
+        const e = /^tab:/.test(id) ? q(home.screen, '.gh-tab-bar [data-tab="' + id.slice(4) + '"]')
+          : /^react:/.test(id) ? q(sheet, '.gh-react-emoji[data-emoji="' + CSS.escape(id.slice(6)) + '"]')
+          : id === "react-more" ? q(sheet, ".gh-react-more")
+          : /^act:/.test(id) ? q(sheet, '.gh-action-item[data-act="' + CSS.escape(id.slice(4)) + '"]')
+          : tapTargets[id] && tapTargets[id]();
+        if (e) e.click();
+        burst(900);
+        return !!e;
+      },
+      setText(t, caret) {
+        const ta = conv.textarea;
+        if (ta.value !== t) {
+          ta.value = t;
+          if (Number.isInteger(caret)) { try { ta.setSelectionRange(caret, caret); } catch (e) {} }
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+        } else if (Number.isInteger(caret)) { try { ta.setSelectionRange(caret, caret); } catch (e) {} }
+        burst(300);
+      },
+      // the native bar's height in page px (keyboard space excluded): the invisible web composer takes exactly that
+      composerSize(css) {
+        if (!(css > 0)) return;
+        composerCss = css;
+        if (on) host.style.setProperty("--gh-ng-composer", Math.round(css * pagePxToLocal() * 10) / 10 + "px");
+        burst(400);
+      },
+      plus(id) { runPlusAction(ctx, id); burst(900); },
+      voiceNote(phase) { const v = conv.voice; if (!v) return; if (phase === "send") v.send(); else v.cancel(); burst(600); },
+      mention(i) {
+        const row = conv.mentionBox && conv.mentionBox.querySelectorAll(".gh-mention-row")[i];
+        if (row) row.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        burst(400);
+      },
+      async pasteImages(list) {
+        const files = [];
+        for (const [i, u] of (Array.isArray(list) ? list : []).slice(0, 10).entries()) {
+          if (typeof u !== "string" || !/^data:image\/(jpeg|png|gif);base64,/.test(u)) continue;
+          try { const b = await (await fetch(u)).blob(); files.push(new File([b], "pasted-" + (i + 1) + ".jpg", { type: b.type || "image/jpeg" })); } catch (e) {}
+        }
+        if (files.length) sendPastedImages(ctx, files);
+      },
+      refresh() { last = ""; burst(600); },
+    };
+    apply();
+    // the theme can change at any time (Settings > Appearance): re-check now and then
+    setInterval(apply, 1000);
+    notifyVoiceRoute().catch(() => {}); // the paired PC's dictation, if its relay offered it
+  }
+
+  // The + button in the iOS app: a menu like Messages' list of apps (Camera, Photos, Stickers, Voice Note). Native glass
+  // draws its own (NativeGlass.swift) and calls runPlusAction; the CSS glass composer opens this sheet. Ghost desktop
+  // and the web rig keep the + = photo sheet.
+  const PLUS_ACTIONS = [["camera", "Camera", "camera"], ["photos", "Photos", "gallery"], ["stickers", "Stickers", "emoji"], ["voice", "Voice Note", "mic"]];
+  function runPlusAction(ctx, id) {
+    const conv = ctx.conv;
+    if (id === "camera") openCamera(ctx, { to: ctx.state.currentConvId });
+    else if (id === "photos") openPhotoSheet(ctx);
+    else if (id === "stickers") openStickerSheet(ctx);
+    else if (id === "voice" && conv.voice && conv.voice.startTap) conv.voice.startTap();
+  }
+  function openPlusSheet(ctx) {
+    let s = ctx.plusSheet;
+    if (!s) {
+      const backdrop = el("div", "gh-backdrop");
+      const sheet = el("div", "gh-sheet gh-plus-sheet");
+      sheet.style.display = "none";
+      sheet.setAttribute("role", "menu");
+      sheet.appendChild(el("div", "gh-sheet-grip"));
+      for (const [id, label, ic] of PLUS_ACTIONS) {
+        const b = el("button", "gh-plus-item gh-press");
+        b.dataset.plus = id;
+        b.setAttribute("role", "menuitem");
+        const disc = el("span", "gh-plus-disc"); disc.appendChild(icon(ic, 18));
+        const t = el("span", "gh-plus-label"); t.textContent = label;
+        b.append(disc, t);
+        b.addEventListener("click", () => { haptic("light"); closeSheetGeneric(backdrop, sheet); runPlusAction(ctx, id); });
+        sheet.appendChild(b);
+      }
+      backdrop.addEventListener("click", () => closeSheetGeneric(backdrop, sheet));
+      (ctx.root.querySelector(".gh-overlay-layer") || ctx.root).append(backdrop, sheet);
+      s = ctx.plusSheet = { backdrop, sheet };
+    }
+    haptic();
+    openSheetGeneric(s.backdrop, s.sheet);
+  }
+
+  // =====================================================================================================
   // CONVERSATION
   // =====================================================================================================
   function buildConversation(ctx) {
@@ -1513,21 +1999,21 @@
       </div>
       <input type="file" accept="image/*,video/*" class="gh-file-input" style="display:none;">
     `;
-    screen.querySelector('[data-act="back"]').append(icon("back"));
+    screen.querySelector('[data-act="back"]').append(icon("back", 0, "gh-ag-hide"), agIcon("back", 11, 19, "gh-ag-only"));
     screen.querySelector('[data-act="back"]').setAttribute("aria-label", "Back");
-    screen.querySelector('[data-act="composer-camera"]').appendChild(icon("camera", 21));
+    screen.querySelector('[data-act="composer-camera"]').append(icon("camera", 21, "gh-ag-hide"), agIcon("camera", 20, 17, "gh-ag-only"));
     screen.querySelector('[data-act="composer-camera"]').setAttribute("aria-label", "Open camera");
-    screen.querySelector('[data-act="composer-gallery"]').appendChild(icon("gallery", 21));
+    screen.querySelector('[data-act="composer-gallery"]').append(icon("gallery", 21), agIcon("plus", 18, 18, "gh-ag-plus-icon"));
     screen.querySelector('[data-act="composer-gallery"]').setAttribute("aria-label", "Photo library");
-    screen.querySelector('[data-act="emoji"]').appendChild(icon("emoji"));
+    screen.querySelector('[data-act="emoji"]').append(icon("emoji"), agIcon("sticker", 19, 19, "gh-ag-sticker-icon"));
     screen.querySelector('[data-act="emoji"]').setAttribute("aria-label", "Stickers");
     screen.querySelector('[data-act="emoji"]').addEventListener("click", () => openStickerSheet(ctx));
-    screen.querySelector('[data-act="mic"]').appendChild(icon("mic"));
+    screen.querySelector('[data-act="mic"]').append(icon("mic", 0, "gh-ag-hide"), agIcon("mic", 17, 19, "gh-ag-only"));
     screen.querySelector('[data-act="mic"]').setAttribute("aria-label", "Record voice message");
     screen.querySelector('[data-act="send"]').appendChild(icon("send", 18));
     screen.querySelector('[data-act="send"]').setAttribute("aria-label", "Send");
     screen.querySelector('[data-act="send"]').appendChild(icon("sendUp", 22, "gh-glass-send-icon"));
-    screen.querySelector('[data-act="glass-chat-actions"]').appendChild(icon("more", 23));
+    screen.querySelector('[data-act="glass-chat-actions"]').append(icon("more", 23), agIcon("video", 20, 15, "gh-ag-video-icon"));
     screen.querySelector('[data-act="glass-chat-actions"]').addEventListener("click", () => openChatSheet(ctx));
     screen.querySelector(".gh-glass-title-hit").addEventListener("click", () => openChatSheet(ctx));
     screen.querySelector(".gh-reply-bar-close").appendChild(icon("close", 16));
@@ -1592,7 +2078,7 @@
     });
     initVoiceRecorder(ctx, screen, conv); // (ctx.conv isn't set yet while the screen is being built)
     screen.querySelector('[data-act="composer-camera"]').addEventListener("click", () => openCamera(ctx, { to: ctx.state.currentConvId }));
-    screen.querySelector('[data-act="composer-gallery"]').addEventListener("click", () => openPhotoSheet(ctx));
+    screen.querySelector('[data-act="composer-gallery"]').addEventListener("click", () => { if (iosShell()) openPlusSheet(ctx); else openPhotoSheet(ctx); });
     conv.fileInput.addEventListener("change", () => {
       const f = conv.fileInput.files && conv.fileInput.files[0];
       conv.fileInput.value = "";
@@ -1695,7 +2181,12 @@
       // chat's subtitle is simply omitted (matches Telegram's own behaviour when it has nothing to say).
       // A group's member count IS real data (conv.participants, already part of the contract).
       if (convData.isGroup) {
-        conv.subEl.textContent = `${(convData.participants || []).length} members`;
+        const countText = `${(convData.participants || []).length} members`;
+        if (pref("theme") === "appleGlass" && !pref("readReceipts")) {
+          conv.subEl.replaceChildren(icon("ghostMark", 11, "gh-unseen-mini"), document.createTextNode(`Unseen · ${countText}`));
+        } else {
+          conv.subEl.textContent = countText;
+        }
         conv.subEl.style.display = "";
       } else if (gstatus) { // their Ghost status line, while it lasts
         conv.subEl.textContent = gstatus.text;
@@ -1714,7 +2205,16 @@
     conv.avatarSlot.innerHTML = "";
     conv.avatarSlot.appendChild(makeAvatar(av, 34));
     const glassAvatar = conv.screen.querySelector(".gh-glass-title-avatar");
-    glassAvatar.replaceChildren(makeAvatar(av, 28));
+    if (pref("theme") === "appleGlass" && convData.isGroup && (convData.participants || []).length >= 2) {
+      const cluster = el("div", "gh-av-cluster");
+      const ps = convData.participants.slice(0, 2);
+      cluster.append(makeAvatar(ps[0], 26), makeAvatar(ps[1], 26));
+      glassAvatar.dataset.cluster = "1";
+      glassAvatar.replaceChildren(cluster);
+    } else {
+      delete glassAvatar.dataset.cluster;
+      glassAvatar.replaceChildren(makeAvatar(av, 28));
+    }
     gnSyncBadge(conv.avatarSlot, av);
     gnSyncBadge(glassAvatar, av);
     conv.messages.dataset.group = convData.isGroup ? "1" : "0";
@@ -2103,12 +2603,14 @@
       const groupEl = el("div", "gh-group");
       groupEl.dataset.me = isMe ? "1" : "0";
       groupEl.dataset.first = "1";
+      if (g.items[0] && g.items[0].kind === "snap") groupEl.dataset.snap = "1"; // v6: your Snap's "Delivered" line hugs the thread
       const gutter = el("div", "gh-group-gutter");
       gutter.appendChild(makeAvatar(isMe ? (ctx.state.me || g.from || { name: "You" }) : g.from, 32)); // Discord: every run starts with a big avatar, yours too
       const col = el("div", "gh-group-col");
       const meta = el("div", "gh-group-meta");
       const nm = el("span", "gh-group-name");
       nm.textContent = isMe ? "You" : (g.from && g.from.name) || "Unknown";
+      if (!isMe && isAppleGlass() && g.from && g.from.name) nm.textContent = firstName(g.from.name); // v6 shows first names
       const pc = !isMe && personColor(ctx, g.from && g.from.id); if (pc) nm.style.color = pc;
       const tm = el("span", "gh-group-time");
       tm.textContent = fmtClock(g.items[0].ts);
@@ -2256,6 +2758,7 @@
       if (/^Missed/i.test(m.text || "")) e.dataset.missed = "1";
       if (ctx) { e.classList.add("gh-press"); e.addEventListener("click", () => startCallFrom(ctx, video)); } // tap to call back
     }
+    if (m.kind !== "call" && isAppleGlass() && /took a screenshot/i.test(m.text || "")) e.appendChild(agGlyph("screenshot", null, false, 12.5));
     const span = el("span"); span.textContent = m.text || "";
     e.appendChild(span);
     return e;
@@ -2269,7 +2772,7 @@
     const convId = ctx.state.currentConvId;
     return [m.kind, m.ts, m.text || "", reacts, media, m.mediaRef || "", reply, m.saved ? 1 : 0, m.opened ? 1 : 0, m.replayable ? 1 : 0, m.snapSound ? 1 : 0,
       (m.onlyInApp ? 1 : 0) + (phoneSnapShownOpened(ctx, m) ? 2 : 0) + (phoneSnapFailed.has((m.conversationId || convId) + "|" + m.id) ? 4 : 0), m.edited ? 1 : 0, m.pending ? 1 : 0, m.failed ? 1 : 0, m.retained ? 1 : 0, m.retainedMedia ? 1 : 0, m.mediaUnavailable ? 1 : 0,
-      m.status || "", (m.seenBy || []).join(","), isMe ? 1 : 0, isLast ? 1 : 0, (ctx.conv && ctx.conv.searchQ) || "", convId && isBookmarked(convId, m.id) ? 1 : 0, gnCardSig(ctx, m, isMe), gxStickerSig(ctx, m)].join("\u0001");
+      m.status || "", (m.seenBy || []).join(","), isMe ? 1 : 0, isLast ? 1 : 0, isAppleGlass() ? 1 : 0, (ctx.conv && ctx.conv.searchQ) || "", convId && isBookmarked(convId, m.id) ? 1 : 0, gnCardSig(ctx, m, isMe), gxStickerSig(ctx, m)].join("\u0001");
   }
   function reusedWrapEl(ctx, oldWraps, m, isMe, isLast, paintKey) {
     const sig = wrapSig(ctx, m, isMe, isLast);
@@ -2295,7 +2798,7 @@
     } else { const b = bubbleEl(ctx, m, isMe, isLast); b.dataset.gxb = "1"; swipe.appendChild(gxWrapBubble(ctx, m, b)); }
     if (m.retained) { const label = el("div", "gh-retained-label"); label.textContent = "Deleted · kept on this device"; swipe.appendChild(label); }
     if (ctx.state.currentConvId && isBookmarked(ctx.state.currentConvId, m.id)) { wrap.dataset.bm = "1"; const bm = el("span", "gh-bm-mark"); bm.appendChild(icon("bookmark", 11)); swipe.appendChild(bm); }
-    if (m.reactions && m.reactions.length) swipe.appendChild(reactionsEl(ctx, m));
+    if (m.reactions && m.reactions.length) { swipe.appendChild(reactionsEl(ctx, m)); wrap.dataset.reacts = "1"; }
     if (isMe && m.failed) {
       const status = el("div", "gh-msg-status-fail");
       status.textContent = "Not delivered — tap to retry";
@@ -2312,7 +2815,7 @@
     const meta = el("span", (extraClass ? "gh-bubble-meta " + extraClass : "gh-bubble-meta"));
     meta.dataset.receipt = m.failed ? "failed" : m.pending ? "pending" : m.opened || (m.seenBy || []).some((id) => id !== (m.from && m.from.id)) ? "opened" : "delivered";
     if (m.edited) { const ed = el("span", "gh-edited"); ed.textContent = "edited "; meta.appendChild(ed); }
-    meta.appendChild(document.createTextNode(fmtClock(m.ts)));
+    meta.appendChild(document.createTextNode(isAppleGlass() ? fmtClockShort(m.ts) : fmtClock(m.ts))); // v6: "9:34", like the Snap pills
     if (isMe && !m.retained) {
       if (m.failed) meta.appendChild(icon("close", 14, "gh-tick gh-tick-fail"));
       else if (m.pending) meta.appendChild(icon("check", 14, "gh-tick gh-tick-pending"));
@@ -2328,6 +2831,12 @@
     const q = el("div", "gh-reply-quote");
     const b = el("b"); b.textContent = (r.from && r.from.name) || "Someone";
     const s = el("span"); s.textContent = r.text || "…";
+    if (isAppleGlass()) { // v6: "Ava" over "Voice message · 0:14"
+      if (r.from && r.from.name && b.textContent !== "You") b.textContent = firstName(r.from.name);
+      const convId = ctx && ctx.state.currentConvId, entry = convId && ctx.state.messagesByConv.get(convId);
+      const src = entry && r.messageId && (entry.messages || []).find((x) => String(x.id) === String(r.messageId));
+      if (src && src.kind === "audio") { const d = src.media && src.media[0] && src.media[0].durationSec; s.textContent = "Voice message" + (d ? " \u00b7 " + fmtDuration(d) : ""); }
+    }
     q.append(b, document.createTextNode(" "), s);
     if (ctx && r.messageId) {
       q.classList.add("gh-press");
@@ -2390,8 +2899,10 @@
       const emoji = c.r.emoji;
       const pill = el("div", "gh-reaction-pill gh-press");
       pill.dataset.mine = c.mine ? "1" : "0";
-      pill.appendChild(reactionIcon(c.r, 18));
-      if (group && c.count <= 3) { // Telegram-style: the faces of who reacted, else the count
+      pill.appendChild(reactionIcon(c.r, isAppleGlass() ? 16 : 18));
+      if (isAppleGlass()) { // v6 tapback: the reaction, its count from 2 up (who reacted: tap it)
+        if (c.count > 1) { const n = el("span", "gh-reaction-count"); n.textContent = String(c.count); pill.appendChild(n); }
+      } else if (group && c.count <= 3) { // Telegram-style: the faces of who reacted, else the count
         const faces = el("span", "gh-reaction-faces");
         for (const u of c.who) faces.appendChild(makeAvatar(u, 18));
         pill.appendChild(faces);
@@ -2702,6 +3213,7 @@
       const media = mediaEl(ref, { ctx, message: m, autoplay: ref && ref.type === "video" });
       media.appendChild(tickMetaEl(m, isMe, "gh-media-meta"));
       const badge = el("span", "gh-snap-media-badge"); badge.appendChild(icon("bookmark", 12));
+      if (isAppleGlass()) { badge.dataset.label = "1"; const t = el("span"); t.textContent = "Saved in Chat"; badge.replaceChildren(agGlyph("saved", null, false, 11), t); }
       media.appendChild(badge);
       media.classList.add("gh-press");
       media.addEventListener("click", () => openSavedSnapFromChat(ctx, m, isMe));
@@ -2782,19 +3294,23 @@
   // Snaps look like Snapchat's own chat rows: a small coloured square (red = photo / silent video, purple = video
   // with sound), filled while new, outlined once opened, plus a short status. Tap a new one you received to view it.
   function snapTileEl(ctx, m, isMe) {
+    const ag = isAppleGlass();
     const b = el("div", "gh-snap-row");
     const marked = !isMe && phoneSnapShownOpened(ctx, m); // a phone-only snap the owner marked opened (#208)
     b.dataset.opened = m.opened || marked ? "1" : "0";
     b.dataset.sound = m.snapSound ? "1" : "0";
     b.dataset.me = isMe ? "1" : "0";
     const mark = el("span", "gh-snap-mark");
-    if (isMe) mark.innerHTML = '<svg viewBox="0 0 14 16" width="13" height="15"><path d="M1.5 1.5 L12.5 8 L1.5 14.5 Z" stroke-width="2" stroke-linejoin="round"/></svg>'; // sent = arrow, like Snapchat
+    if (ag) { // v6: filled square = new, outline = opened; your own = arrow
+      const opened = m.opened || marked, col = isMe && opened ? AG_TONE.grey : m.snapSound ? AG_TONE.purple : AG_TONE.red;
+      mark.appendChild(agGlyph(isMe ? "arrow" : "square", col, !opened, isMe ? 12.5 : 16));
+    } else if (isMe) mark.innerHTML = '<svg viewBox="0 0 14 16" width="13" height="15"><path d="M1.5 1.5 L12.5 8 L1.5 14.5 Z" stroke-width="2" stroke-linejoin="round"/></svg>'; // sent = arrow, like Snapchat
     const label = el("span", "gh-snap-label");
     const paint = () => {
       b.dataset.opened = m.opened || marked ? "1" : "0";
       b.dataset.saved = m.saved ? "1" : "0";
       label.textContent = m.saved && (isMe || m.opened) ? "Saved in Chat"
-        : isMe ? (m.opened ? "Opened" : "Delivered") : marked ? "Marked opened" : m.onlyInApp ? "Phone only" : (m.opened ? (m.replayable ? "Opened · Tap to replay" : "Opened") : "New Snap");
+        : isMe ? (m.opened ? "Opened" : "Delivered") : marked ? "Marked opened" : m.onlyInApp ? "Phone only" : (m.opened ? (m.replayable ? "Opened · Tap to replay" : "Opened") : ag ? "Tap to view" : "New Snap");
       if (saveBtn) { saveBtn.dataset.on = m.saved ? "1" : "0"; saveBtn.setAttribute("aria-label", m.saved ? "Unsave in Chat" : "Save in Chat"); }
     };
     // Save in Chat, like Snapchat Web's own button: your own snaps any time, received ones once opened. Saving
@@ -2815,8 +3331,9 @@
       });
     }
     paint();
-    const time = el("span", "gh-snap-time"); time.textContent = fmtClock(m.ts);
+    const time = el("span", "gh-snap-time"); time.textContent = ag ? (isMe ? "\u00b7 " : "") + fmtClockShort(m.ts) : fmtClock(m.ts);
     b.append(mark, label, time);
+    if (ag && !isMe && !m.opened && !marked) time.appendChild(agIcon("chev", 10, 10, "gh-snap-chev")); // v6: "Tap to view  9:34 >"
     if (saveBtn) b.appendChild(saveBtn);
     if (!isMe && !m.opened && !marked && (m.onlyInApp || phoneSnapFailed.has((m.conversationId || ctx.state.currentConvId) + "|" + m.id))) {
       // stop it sitting in the chat as new forever: marked opened in Ghost only (setPhoneSnapOpened says why)
@@ -2990,9 +3507,10 @@
     const wave = el("div", "gh-audio-wave");
     const seedBase = Math.abs(hashStr(m.id));
     const bars = [];
-    for (let i = 0; i < WAVE_BARS; i++) {
+    const nBars = isAppleGlass() ? 24 : WAVE_BARS; // v6's voice bubble: 24 bars, 2.5pt apart
+    for (let i = 0; i < nBars; i++) {
       const bar = el("span");
-      bar.style.height = (4 + (Math.abs((seedBase * (i + 1) * 2654435761) >>> 0) % 15)) + "px";
+      bar.style.height = (4 + (Math.abs((seedBase * (i + 1) * 2654435761) >>> 0) % (nBars === WAVE_BARS ? 15 : 21))) + "px";
       wave.appendChild(bar); bars.push(bar);
     }
     const info = el("div", "gh-audio-info");
@@ -3003,14 +3521,14 @@
     body.append(wave, info);
     b.append(playBtn, body);
 
-    const setIcon = (name) => { playBtn.innerHTML = ""; if (name === "spin") playBtn.appendChild(el("div", "gh-spinner gh-audio-spin")); else playBtn.appendChild(icon(name, 18)); };
-    const paintBars = () => { if (v.peaks) { const top = Math.max(...v.peaks) || 1; v.peaks.forEach((x, i) => { bars[i].style.height = (3 + Math.round((x / top) * 17)) + "px"; }); } };
+    const setIcon = (name) => { playBtn.innerHTML = ""; if (name === "spin") playBtn.appendChild(el("div", "gh-spinner gh-audio-spin")); else playBtn.appendChild(isAppleGlass() ? agIcon(name, 12, 13) : icon(name, 18)); };
+    const paintBars = () => { if (v.peaks) { const top = Math.max(...v.peaks) || 1; bars.forEach((bar, i) => { const x = v.peaks[Math.floor(i * v.peaks.length / nBars)] || 0; bar.style.height = (nBars === WAVE_BARS ? 3 + Math.round((x / top) * 17) : Math.max(4, Math.round((x / top) * 23))) + "px"; }); } }; // AG: v6's 4–23pt bars
     const paint = () => {
       const a = v.audio;
       timeEl.textContent = fmtDuration(a && v.state !== "idle" && a.currentTime > 0 ? a.currentTime : v.duration);
       const p = a && v.duration ? Math.min(1, a.currentTime / v.duration) : 0;
-      const n = Math.round(p * WAVE_BARS);
-      for (let i = 0; i < WAVE_BARS; i++) bars[i].dataset.on = i < n ? "1" : "0";
+      const n = Math.round(p * nBars);
+      for (let i = 0; i < nBars; i++) bars[i].dataset.on = i < n ? "1" : "0";
       setIcon(v.state === "loading" ? "spin" : v.state === "playing" ? "pause" : "play");
       b.dataset.playing = v.state === "playing" ? "1" : "0";
     };
@@ -3168,6 +3686,7 @@
     const list = people.filter((p) => !mq.q || (p.username || "").toLowerCase().startsWith(mq.q) || (p.name || "").toLowerCase().split(/\s+/).some((w) => w.startsWith(mq.q))).slice(0, 6);
     if (!list.length) { hideMentions(ctx); return; }
     box.innerHTML = "";
+    box._people = list; // (native glass draws the same rows: initNativeGlass)
     for (const p of list) {
       const row = el("div", "gh-mention-row gh-press");
       row.setAttribute("role", "option");
@@ -3532,6 +4051,9 @@
       gs.wrap.style.setProperty("--gh-reply-scale", "0.6");
       setTimeout(() => swipe.classList.remove("gh-anim"), 260);
     }
+    // a72: the finger that opened the long-press layer lifts straight up: no click (it used to "click" the menu row
+    // that had opened under it). Registered before finish, which forgets the press.
+    conv.messages.addEventListener("touchend", (e) => { if (g && g.longFired && e.cancelable) e.preventDefault(); }, { passive: false });
     conv.messages.addEventListener("touchend", finish, { passive: true });
     conv.messages.addEventListener("touchcancel", finish, { passive: true });
     // no selection starts while a finger is held on a message (the loupe), but desktop's mouse selection is untouched
@@ -3585,6 +4107,9 @@
     sheet.innerHTML = `
       <div class="gh-sheet-grip"></div>
       <div class="gh-react-row"></div>
+      <div class="gh-lp-lift" aria-hidden="true"></div>
+      <div class="gh-lp-menu">
+      <div class="gh-lp-head"></div>
       <div class="gh-action-list">
         <div class="gh-action-item" data-act="phonesnap"></div>
         <div class="gh-action-item" data-act="reply"></div>
@@ -3597,6 +4122,7 @@
         <div class="gh-action-item" data-act="photos"></div>
         <div class="gh-action-item gh-action-danger" data-act="delete"></div>
       </div>
+      </div>
     `;
     const reactRow = sheet.querySelector(".gh-react-row");
     for (const emoji of REACTION_EMOJIS) {
@@ -3607,45 +4133,49 @@
       reactRow.appendChild(b);
     }
     const more = el("button", "gh-react-more gh-press");
-    more.appendChild(icon("plus", 20));
+    more.append(icon("plus", 20, "gh-ag-hide"), agIcon("plus", 18, 18, "gh-ag-only"));
     more.setAttribute("aria-label", "More reactions");
-    reactRow.appendChild(more);
-    const phoneSnapItem = sheet.querySelector('[data-act="phonesnap"]');
-    phoneSnapItem.append(icon("check"), textSpan("Mark as Opened"));
-    const replyItem = sheet.querySelector('[data-act="reply"]');
-    replyItem.append(icon("reply"), textSpan("Reply"));
-    const copyItem = sheet.querySelector('[data-act="copy"]');
-    copyItem.append(icon("copy"), textSpan("Copy"));
-    const saveItem = sheet.querySelector('[data-act="save"]');
-    saveItem.append(icon("star"), textSpan("Save"));
-    const bookmarkItem = sheet.querySelector('[data-act="bookmark"]');
-    bookmarkItem.append(icon("bookmark"), textSpan("Bookmark"));
-    const pinItem = sheet.querySelector('[data-act="pin"]');
-    pinItem.append(icon("pin"), textSpan("Pin"));
-    const stickItem = sheet.querySelector('[data-act="stick"]');
-    stickItem.append(icon("emoji"), textSpan("Add Sticker"));
-    const favItem = sheet.querySelector('[data-act="fav"]');
-    favItem.append(icon("emoji"), textSpan("Add to Favorite Stickers"));
-    const photosItem = sheet.querySelector('[data-act="photos"]');
-    photosItem.append(icon("download"), textSpan("Save to Photos"));
-    const delItem = sheet.querySelector('[data-act="delete"]');
-    delItem.append(icon("trash"), textSpan("Delete for Everyone"));
+    reactRow.append(el("span", "gh-lp-sep"), more);
+    // each row: Ghost's icon + label, and v6's icon (Apple Glass shows the label first and this icon on the right)
+    const item = (act, ic, label, agIc) => { const it = sheet.querySelector(`[data-act="${act}"]`); it.append(icon(ic, 0, "gh-ag-hide"), textSpan(label), agIcon(agIc, 17, 17, "gh-ag-only")); return it; };
+    const phoneSnapItem = item("phonesnap", "check", "Mark as Opened", "check");
+    const replyItem = item("reply", "reply", "Reply", "reply");
+    const copyItem = item("copy", "copy", "Copy", "copy");
+    const saveItem = item("save", "star", "Save", "save"); // Save in Chat: v6's bookmark shape
+    const bookmarkItem = item("bookmark", "bookmark", "Bookmark", "star"); // Ghost's own bookmarks: v6's star
+    const pinItem = item("pin", "pin", "Pin", "pin");
+    const stickItem = item("stick", "emoji", "Add Sticker", "sticky");
+    const favItem = item("fav", "emoji", "Add to Favorite Stickers", "sticky");
+    const photosItem = item("photos", "download", "Save to Photos", "download");
+    const delItem = item("delete", "trash", "Delete for Everyone", "trash");
 
     overlaysRoot.appendChild(backdrop);
     overlaysRoot.appendChild(sheet);
     function textSpan(t) { const s = el("span"); s.textContent = t; return s; }
 
-    const s = { backdrop, sheet, reactRow, phoneSnapItem, replyItem, copyItem, saveItem, bookmarkItem, pinItem, stickItem, favItem, delItem, photosItem, message: null, liftedEl: null };
+    const s = { backdrop, sheet, reactRow, lift: sheet.querySelector(".gh-lp-lift"), head: sheet.querySelector(".gh-lp-head"), phoneSnapItem, replyItem, copyItem, saveItem, bookmarkItem, pinItem, stickItem, favItem, delItem, photosItem, message: null, liftedEl: null };
     function closeAction() {
       if (s.liftedEl) { s.liftedEl.classList.remove("gh-msg-lifted"); s.liftedEl = null; }
       closeSheetGeneric(backdrop, sheet);
     }
     s.close = closeAction;
+    // a72: the finger whose hold opened this layer lifts on top of it, and iOS turns that lift into a click on
+    // whatever row (or the backdrop) opened under it (CI simulator: a plain hold-and-release bookmarked the message;
+    // a touchend preventDefault doesn't stop it there). Rows and the backdrop only take real taps that started
+    // after the layer opened (touchstart/pointerdown: not mousedown, which iOS fakes just before that click);
+    // programmatic clicks (the native glass menu's) still go through.
+    s.disarm = () => { sheet.dataset.armed = "0"; };
+    const arm = () => { sheet.dataset.armed = "1"; };
+    for (const t of [sheet, backdrop]) for (const ev of ["touchstart", "pointerdown"]) t.addEventListener(ev, arm, { capture: true, passive: true });
+    const guard = (e) => { if (e.isTrusted && sheet.dataset.armed === "0" && "ontouchstart" in window) { e.stopImmediatePropagation(); e.preventDefault(); } };
+    sheet.addEventListener("click", guard, true);
+    backdrop.addEventListener("click", guard, true);
     backdrop.addEventListener("click", closeAction);
     return s;
   }
   function closeSheetGeneric(backdrop, sheet) {
     backdrop.dataset.open = "0";
+    if (sheet.classList.contains("gh-action-sheet")) { const r = sheet.closest(".gh-root"); if (r) delete r.dataset.lp; } // v6 long-press: unblur the chat
     sheet.classList.add("gh-anim");
     sheet.dataset.open = "0";
     // Fully drop the sheet out of the render tree once its slide-down finishes, instead of just leaving it
@@ -3669,6 +4199,7 @@
   function openActionSheet(ctx, message, wrapEl) {
     const s = ctx.actionSheet;
     s.message = message;
+    s.disarm(); // (buildActionSheet: the lift of the hold that opened it is no tap)
     const convId = ctx.state.currentConvId;
     const meId = ctx.state.me && ctx.state.me.id;
     for (const item of [s.reactRow, s.replyItem, s.saveItem]) item.style.display = message.retained ? "none" : "";
@@ -3690,7 +4221,7 @@
     const phoneMarked = phoneSnap && phoneSnapShownOpened(ctx, message);
     s.phoneSnapItem.style.display = phoneSnap ? "" : "none";
     const phoneLabel = el("span"); phoneLabel.textContent = phoneMarked ? "Mark as New" : "Mark as Opened";
-    s.phoneSnapItem.replaceChildren(icon(phoneMarked ? "undo" : "check"), phoneLabel);
+    s.phoneSnapItem.replaceChildren(icon(phoneMarked ? "undo" : "check", 0, "gh-ag-hide"), phoneLabel, agIcon(phoneMarked ? "undo" : "check", 17, 17, "gh-ag-only"));
     s.phoneSnapItem.onclick = () => {
       s.close(); haptic("light");
       setPhoneSnapOpened(ctx, convId, message, !phoneMarked);
@@ -3734,8 +4265,68 @@
       try { await api.deleteMessage(convId, message.id); }
       catch (e) { if (wrapEl) wrapEl.classList.remove("gh-msg-deleting"); ctx.showToast("Couldn't delete that message"); }
     };
-    if (wrapEl) { wrapEl.classList.add("gh-msg-lifted"); s.liftedEl = wrapEl; }
+    let lastShown = null;
+    for (const it of s.sheet.querySelectorAll(".gh-action-item")) { delete it.dataset.last; if (it.style.display !== "none") lastShown = it; }
+    if (lastShown) lastShown.dataset.last = "1";
+    if (isAppleGlass()) { agLongPress(ctx, s, message, wrapEl, mineMsg); ctx.root.dataset.lp = "1"; }
+    else if (wrapEl) { wrapEl.classList.add("gh-msg-lifted"); s.liftedEl = wrapEl; }
     openSheetGeneric(s.backdrop, s.sheet);
+  }
+  // Combined Glass v6 long-press: the pressed message lifted (a still copy of it, with its sender name and avatar)
+  // between the reaction tray and the menu, and the menu's header: "Read unseen · 9:33" when Ghost read it without a
+  // receipt, then who has seen it (the message's own seenBy, never guessed)
+  function agLongPress(ctx, s, message, wrapEl, mine) {
+    const convId = ctx.state.currentConvId;
+    const cd = ctx.state.convById.get(convId) || {};
+    const meId = ctx.state.me && ctx.state.me.id;
+    const when = fmtClockShort(message.ts);
+    s.lift.replaceChildren();
+    s.lift.dataset.group = cd.isGroup ? "1" : "0";
+    s.sheet.dataset.side = mine ? "me" : "them";
+    const g = wrapEl && wrapEl.closest(".gh-group");
+    if (wrapEl) {
+      const gc = el("div", "gh-group"); gc.dataset.me = mine ? "1" : "0"; gc.dataset.first = "1";
+      const gut = g && g.querySelector(".gh-group-gutter");
+      const col = el("div", "gh-group-col");
+      const meta = g && g.querySelector(".gh-group-meta");
+      if (meta && !mine && cd.isGroup) col.appendChild(meta.cloneNode(true));
+      const wc = wrapEl.cloneNode(true);
+      wc.classList.remove("gh-msg-pop", "gh-msg-lifted", "gh-msg-deleting", "gh-msg-flash");
+      delete wc.dataset.messageId;
+      for (const n of wc.querySelectorAll(".gh-reply-hint")) n.remove();
+      for (const n of wc.querySelectorAll("[style*='--gh-swipe-x']")) n.style.removeProperty("--gh-swipe-x");
+      for (const n of wc.querySelectorAll("video")) { n.removeAttribute("autoplay"); n.muted = true; }
+      // alone in the lift, the bubble ends its run, so it gets the tail (v6)
+      if (message.kind === "text" || message.kind === "audio") for (const n of wc.querySelectorAll(".gh-msg-swipe > .gh-bubble")) n.dataset.tail = "1";
+      col.appendChild(wc);
+      gc.append(gut && !mine ? gut.cloneNode(true) : el("div", "gh-group-gutter"), col);
+      s.lift.appendChild(gc);
+    }
+    s.head.replaceChildren();
+    const line1 = el("div", "gh-lp-when");
+    const t1 = el("span");
+    if (!mine && !message.retained && !pref("readReceipts")) { line1.dataset.unseen = "1"; line1.appendChild(agIcon("unseen", 14, 14)); t1.textContent = "Read unseen \u00b7 " + when; }
+    else t1.textContent = (mine ? "Sent \u00b7 " : "Received \u00b7 ") + when;
+    line1.appendChild(t1);
+    s.head.appendChild(line1);
+    const senderId = message.from && message.from.id;
+    const seen = (message.seenBy || []).filter((id) => id !== meId && id !== senderId);
+    let word = "";
+    if (cd.isGroup && seen.length) word = "Seen by " + seen.length;
+    else if (!cd.isGroup && mine && !message.pending && !message.failed) word = seen.length || message.opened ? "Opened" : "Delivered";
+    if (word) {
+      const line2 = el("div", "gh-lp-seen");
+      const left = el("span", "gh-lp-seen-left");
+      const w = el("span"); w.textContent = word;
+      left.append(agIcon("check", 13, 13), w);
+      line2.appendChild(left);
+      if (cd.isGroup && seen.length) {
+        const faces = el("span", "gh-lp-seen-avs");
+        for (const id of seen.slice(0, 5)) faces.appendChild(makeAvatar((cd.participants || []).find((p) => p.id === id) || { id, name: "Someone" }, 18));
+        line2.appendChild(faces);
+      }
+      s.head.appendChild(line2);
+    }
   }
   function copyToClipboard(text) {
     try { navigator.clipboard.writeText(text); return; } catch (e) {}
@@ -4352,6 +4943,7 @@
   // scrolling list, and a translucent value there depends on the compositor re-blending it every frame,
   // which is exactly the one place a list row must never show through (device-observed 2026-09-27).
   const THEMES = {
+    appleGlass:    { name: "Apple Glass",    app: "#000000", list: "#000000", header: "rgb(10,10,12)", panel: "#121214", panel2: "#1f1f23", input: "#1c1c20", in1: "#1f1f23", in2: "#1f1f23", sub: "#98989f", ter: "#636366", pill: "rgb(28,28,31)" },
     night:    { name: "Night",    app: "#0e161f", list: "#17212b", header: "rgb(21,30,39)", panel: "#1c2733", panel2: "#24313f", input: "#253340", in1: "#1c2936", in2: "#18232e", sub: "#8b98a5", ter: "#64707c", pill: "rgb(30,44,58)" },
     midnight: { name: "Midnight", app: "#000000", list: "#000000", header: "rgb(10,10,12)", panel: "#121214", panel2: "#1c1c1f", input: "#1c1c1f", in1: "#1f1f22", in2: "#1a1a1d", sub: "#8e8e93", ter: "#636366", pill: "rgb(28,28,31)" },
     midnightGlass: { name: "Midnight Glass", app: "#000000", list: "#000000", header: "rgb(10,10,12)", panel: "#121214", panel2: "#1c1c1f", input: "#1c1c1f", in1: "#2b292f", in2: "#23252c", sub: "#8e8e93", ter: "#636366", pill: "rgb(28,28,31)" },
@@ -4386,9 +4978,9 @@
   const PREF_DEFAULTS = {
     tiktokTab: true, // Settings > TikTok > TikTok Tab (the far-right tab; off = nothing loads from TikTok)
     tiktokDM: true, // Settings > TikTok > TikTok Messages (the inbox button + "Send to" in the player; off = its page is torn down)
-    theme: "night", accent: "blue", wallpaper: "aurora", textScale: 1, bubbleRadius: 17, bubbleStyle: "gradient",
+    theme: "appleGlass", accent: "blue", wallpaper: "plain", textScale: 1, bubbleRadius: 20, bubbleStyle: "gradient",
     compactList: false, showStoriesRail: true, avatars: "bitmoji", hidePreviews: false, readReceipts: true, chatRowStyle: "both",
-    doubleTapCamera: true, messageNotifications: true, doubleTapReaction: 1, autoplayGifs: true, sendOnReturn: false, showTimes: true, showTyping: true,
+    doubleTapCamera: true, messageNotifications: true, doubleTapReaction: 1, autoplayGifs: true, sendOnReturn: false, nativeGlass: true, showTimes: true, showTyping: true,
     wallDim: 0.25, wallFit: "fill", chatWalls: {}, customAvatars: {}, pinnedChats: [], hiddenChats: [], streakKeeper: {}, nicknames: {},
     bookmarks: [], chatBubbles: {},
   };
@@ -4447,27 +5039,35 @@
     return l > 0.5 ? "rgba(0,0,0,0.7)" : l > 0.22 ? "#ffffff" : "rgba(255,255,255,0.8)";
   }
   function applyGlassTransparency(host) {
-    host.toggleAttribute("data-glass-opaque", pref("theme") === "midnightGlass" && window.__ghostReduceTransparency === true);
+    const th = pref("theme");
+    host.toggleAttribute("data-glass-opaque", (th === "midnightGlass" || th === "appleGlass") && window.__ghostReduceTransparency === true);
   }
   function applyPrefs(ctx) {
     const host = ctx.host;
     if (!host) return;
     applyTikTokTab(ctx);
-    const t = THEMES[pref("theme")] || THEMES.night;
+    const th = pref("theme");
+    const t = THEMES[th] || THEMES.appleGlass;
     const a = ACCENT_SET[pref("accent")] || ACCENT_SET.blue;
-    const w = WALLPAPERS[pref("wallpaper")] || WALLPAPERS.aurora;
+    const w = WALLPAPERS[pref("wallpaper")] || WALLPAPERS.plain;
+    const isAppleGlass = th === "appleGlass";
+    const out1 = (isAppleGlass && pref("accent") === "blue") ? "#1e90ff" : a[2];
+    const out2 = (isAppleGlass && pref("accent") === "blue") ? "#0066ee" : a[3];
     const set = (k, v) => host.style.setProperty(k, v);
     set("--gh-bg-app", t.app); set("--gh-bg-list", t.list); set("--gh-bg-header", t.header);
     set("--gh-bg-panel", t.panel); set("--gh-bg-panel-2", t.panel2); set("--gh-bg-input", t.input);
     set("--gh-bubble-in-1", t.in1); set("--gh-bubble-in-2", t.in2);
     set("--gh-text-secondary", t.sub); set("--gh-text-tertiary", t.ter); set("--gh-pill-bg", t.pill);
-    set("--gh-accent", a[0]); set("--gh-accent-hover", a[1]); set("--gh-bubble-out-1", a[2]); set("--gh-bubble-out-2", a[3]);
-    set("--gh-meta-in", metaColorFor([t.in1, t.in2])); set("--gh-meta-out", metaColorFor([a[2], a[3]]));
+    set("--gh-accent", isAppleGlass && pref("accent") === "blue" ? "#2997ff" : a[0]);
+    set("--gh-accent-hover", isAppleGlass && pref("accent") === "blue" ? "#0a7aff" : a[1]);
+    set("--gh-bubble-out-1", out1); set("--gh-bubble-out-2", out2);
+    set("--gh-meta-in", metaColorFor([t.in1, t.in2])); set("--gh-meta-out", metaColorFor([out1, out2]));
     set("--gh-wall-image", w.css); set("--gh-wall-size", w.size); set("--gh-wall-pos", w.pos);
     set("--gh-text-scale", String(pref("textScale")));
     set("--gh-radius-md", pref("bubbleRadius") + "px");
     const flag = (name, on) => { if (on) host.setAttribute(name, ""); else host.removeAttribute(name); };
-    flag("data-midnight-glass", pref("theme") === "midnightGlass");
+    flag("data-apple-glass", isAppleGlass);
+    flag("data-midnight-glass", th === "midnightGlass");
     applyGlassTransparency(host);
     flag("data-flat-bubbles", pref("bubbleStyle") === "flat");
     flag("data-compact", !!pref("compactList"));
@@ -4954,6 +5554,11 @@
         themes.appendChild(card);
       }
       g.appendChild(themes);
+      // a72: the Apple Glass theme's bars in iOS 26's real Liquid Glass (NativeGlass.swift); off = the same look in CSS
+      if (iosShell() && window.__ghostNativeGlass === true) {
+        g = setGroup(body, "", "Apple Glass draws the tab bar, chat header and message bar with iOS's own Liquid Glass. Turn this off to use Ghost's own glass instead.");
+        setRow(g, { label: "Native Liquid Glass", toggle: { get: () => pref("nativeGlass") !== false, set: (v) => setPref(ctx, "nativeGlass", v) } });
+      }
       g = setGroup(body, "Accent Color");
       const sw = el("div", "gh-set-swatches");
       for (const [key, a] of Object.entries(ACCENT_SET)) {
@@ -5800,6 +6405,19 @@
     gsReadAt(c.ctl.topic, r.date); // (read completely: the stream can take it over)
     return acc.changed;
   }
+  // a72: the composer's dictation goes to the paired PC's Whisper when its relay offered it; the key is derived from the
+  // pairing key (HMAC-SHA256(key, "ghost-voice/1"), the relay checks the same), so nothing new is stored or sent
+  async function notifyVoiceRoute() {
+    if (!iosShell()) return;
+    const c = await notifyLoad();
+    const post = (msg) => { try { window.webkit.messageHandlers.dg.postMessage(msg).catch(() => {}); } catch (e) {} };
+    if (!c || !c.ctl || !c.voice || !c.voice.on || !c.voice.url) { post({ op: "voiceRoute" }); return; }
+    try {
+      const key = await crypto.subtle.importKey("raw", b64uBytes(c.ctl.key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("ghost-voice/1")));
+      post({ op: "voiceRoute", url: c.voice.url, token: [...mac].map((b) => b.toString(16).padStart(2, "0")).join("") });
+    } catch (e) { post({ op: "voiceRoute" }); }
+  }
   const notifyCtlKey = (c) => crypto.subtle.importKey("raw", b64uBytes(c.ctl.key), "AES-GCM", false, ["decrypt"]);
   // one message of the control topic, from a poll or the stream; acc collects what changed
   async function notifyCtlApply(c, key, m, acc) {
@@ -5815,6 +6433,12 @@
       if (j && j.type === "apns-ack" && j.v === 1 && Number.isSafeInteger(j.rev) && NOTIFY_APNS_STATES.includes(j.state)) acc.dirty = notifyApnsAck(c, j) || acc.dirty;
       // relay 1.5.0+: its report inbox (section "Feedback"), and its answer to the list of who may send reports
       if (j && j.type === "reports") { const rx = fbValidRx(j); if (rx && rx.rev > ((c.rx && c.rx.rev) || 0)) { c.rx = rx; c.rpPending = true; c.rxFresh = true; acc.rxNew = true; acc.dirty = true; } }
+      // relay 1.10.0+: dictation with Whisper on that PC (only reachable over the owner's Tailscale)
+      if (j && j.type === "voice" && j.v === 1 && Number.isSafeInteger(j.rev) && j.rev > ((c.voice && c.voice.rev) || 0)) {
+        let url = null;
+        try { const u = new URL(String(j.url || "")); if (u.protocol === "https:" && u.hostname && !u.username && !u.password) url = u.origin; } catch (e) {}
+        c.voice = { rev: j.rev, on: !!j.on && !!url, url }; acc.dirty = true; setTimeout(notifyVoiceRoute, 0);
+      }
       if (j && j.type === "reporters-ack" && j.v === 1 && Number.isSafeInteger(j.rev) && c.rpPending && c.rpRev && j.rev >= c.rpRev) { c.rpPending = false; acc.dirty = true; }
     } catch (e) { /* not ours / tampered: ignored */ }
   }
@@ -6835,7 +7459,7 @@
       const tg = el("div", "gh-chat-tools");
       const tool = (ic, label, fn) => { const b = el("button", "gh-chat-tool gh-press"); b.append(icon(ic, 22), Object.assign(el("span"), { textContent: label })); b.addEventListener("click", () => { haptic("light"); closeSheetGeneric(s.backdrop, s.sheet); fn(); }); tg.appendChild(b); };
       // Glass uses one floating action button; the existing call operations live in its sheet.
-      if (pref("theme") === "midnightGlass") {
+      if (pref("theme") === "midnightGlass" || pref("theme") === "appleGlass") {
         tool("call", "Voice call", () => startCallFrom(ctx, false));
         tool("videoCall", "Video call", () => startCallFrom(ctx, true));
       }
@@ -7205,23 +7829,56 @@
   function initVoiceRecorder(ctx, screen, conv) {
     const mic = conv.micBtn;
     const bar = el("div", "gh-rec-bar");
-    bar.innerHTML = '<span class="gh-rec-dot"></span><span class="gh-rec-time">0:00</span><span class="gh-rec-hint">‹ Slide to cancel</span>';
+    bar.innerHTML = '<button class="gh-rec-cancel gh-hit" aria-label="Cancel voice note"></button><span class="gh-rec-dot"></span><span class="gh-rec-time">0:00</span><span class="gh-rec-hint">‹ Slide to cancel</span><span class="gh-rec-wave"></span><button class="gh-rec-send gh-hit gh-press" aria-label="Send voice note"></button>';
     screen.querySelector(".gh-composer").appendChild(bar);
+    bar.querySelector(".gh-rec-cancel").appendChild(icon("close", 16));
+    bar.querySelector(".gh-rec-send").appendChild(icon("send", 18));
+    bar.querySelector(".gh-rec-cancel").addEventListener("click", () => { haptic("light"); finish(true); });
+    bar.querySelector(".gh-rec-send").addEventListener("click", () => finish(false));
+    const wave = bar.querySelector(".gh-rec-wave");
     // One recording "session" per press, so a quick second press can't take over the first one's stream/chunks while
     // its recorder is still flushing (review 2026-09-29). r.cur = the press in progress (finger down) or null.
     const r = { cur: null, timer: null };
     const resetLook = () => {
       clearInterval(r.timer); r.timer = null;
-      bar.dataset.on = "0"; mic.dataset.recording = "0"; bar.style.setProperty("--rec-x", "0px");
+      bar.dataset.on = "0"; bar.dataset.tap = "0"; mic.dataset.recording = "0"; bar.style.setProperty("--rec-x", "0px");
+      wave.textContent = "";
     };
-    const stopStream = (ss) => { if (ss.stream) { ss.stream.getTracks().forEach((t) => t.stop()); ss.stream = null; } };
-    const start = async (x) => {
+    const stopStream = (ss) => {
+      if (ss.stream) { ss.stream.getTracks().forEach((t) => t.stop()); ss.stream = null; }
+      if (ss.ac) { try { ss.ac.close(); } catch (e) {} ss.ac = null; }
+    };
+    // a72: the + menu's Voice Note records hands-free (tap mode): ✕ cancels, ↑ sends; the level meter feeds a waveform
+    const meter = (ss) => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ss.ac = new AC();
+        const an = ss.ac.createAnalyser(); an.fftSize = 512;
+        ss.ac.createMediaStreamSource(ss.stream).connect(an);
+        ss.an = an; ss.buf = new Uint8Array(an.fftSize); ss.levels = [];
+      } catch (e) { ss.an = null; }
+    };
+    const sample = (ss) => {
+      if (!ss.an) return;
+      ss.an.getByteTimeDomainData(ss.buf);
+      let peak = 0;
+      for (let i = 0; i < ss.buf.length; i++) peak = Math.max(peak, Math.abs(ss.buf[i] - 128));
+      const db = 20 * Math.log10(Math.max(1e-4, peak / 128));
+      ss.levels.push(Math.round(Math.min(1, Math.max(0, (db + 50) / 44)) * 100) / 100);
+      if (ss.levels.length > 64) ss.levels.shift();
+      if (ss.tap) {
+        const bars = ss.levels.slice(-40);
+        wave.replaceChildren(...bars.map((l) => { const b = el("i"); b.style.height = Math.max(3, Math.round(l * 22)) + "px"; return b; }));
+      }
+    };
+    const start = async (x, tap) => {
       if (r.cur) return;
-      const ss = { rec: null, stream: null, chunks: [], t0: 0, down: nowMs(), x0: x, done: false };
+      const ss = { rec: null, stream: null, chunks: [], t0: 0, down: nowMs(), x0: x, done: false, tap: !!tap, levels: [] };
       r.cur = ss;
       // react on the touch itself: the mic can take a moment to open, the finger shouldn't wait for it
       haptic("medium");
-      bar.dataset.on = "1"; mic.dataset.recording = "1";
+      bar.dataset.on = "1"; bar.dataset.tap = ss.tap ? "1" : "0"; mic.dataset.recording = ss.tap ? "0" : "1";
       bar.querySelector(".gh-rec-time").textContent = "0:00";
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -7232,8 +7889,9 @@
         ss.rec.ondataavailable = (e) => { if (e.data && e.data.size) ss.chunks.push(e.data); };
         ss.rec.start(200);
         ss.t0 = nowMs();
-        const tick = () => { if (r.cur !== ss) return; const s2 = Math.floor((nowMs() - ss.t0) / 1000); bar.querySelector(".gh-rec-time").textContent = Math.floor(s2 / 60) + ":" + String(s2 % 60).padStart(2, "0"); if (s2 >= 300) finish(false); };
-        tick(); r.timer = setInterval(tick, 250);
+        if (ss.tap) meter(ss);
+        const tick = () => { if (r.cur !== ss) return; sample(ss); const s2 = Math.floor((nowMs() - ss.t0) / 1000); ss.time = Math.floor(s2 / 60) + ":" + String(s2 % 60).padStart(2, "0"); bar.querySelector(".gh-rec-time").textContent = ss.time; if (s2 >= 300) finish(false); };
+        tick(); r.timer = setInterval(tick, ss.tap ? 100 : 250);
       } catch (e) {
         gtrail("mic failed " + (e && (e.name || e.message)));
         stopStream(ss);
@@ -7257,7 +7915,7 @@
       rec.onstop = async () => {
         const blob = new Blob(ss.chunks, { type: (rec.mimeType || "audio/mp4").split(";")[0] });
         stopStream(ss);
-        if (cancel || !long || !blob.size) { if (!cancel && !long) ctx.showToast("Hold to record, let go to send"); return; }
+        if (cancel || !long || !blob.size) { if (!cancel && !long) ctx.showToast(ss.tap ? "Too short to send" : "Hold to record, let go to send"); return; }
         haptic("light");
         const convId = ctx.state.currentConvId;
         try { await api.sendVoiceNote(convId, blob, durMs); }
@@ -7265,17 +7923,63 @@
       };
       try { rec.stop(); } catch (e) { stopStream(ss); }
     };
-    mic.addEventListener("touchstart", (e) => { e.preventDefault(); start(e.touches[0].clientX); }, { passive: false });
+    // the iOS app: the mic dictates (initDictation); voice notes come from the + menu
+    mic.addEventListener("touchstart", (e) => { e.preventDefault(); if (iosShell()) return; start(e.touches[0].clientX); }, { passive: false });
     mic.addEventListener("touchmove", (e) => {
-      if (!r.cur) return;
+      if (!r.cur || r.cur.tap) return;
       const dx = Math.min(0, e.touches[0].clientX - r.cur.x0);
       bar.style.setProperty("--rec-x", dx * pagePxToLocal() + "px");
       if (dx < -110) { haptic("light"); finish(true); }
     }, { passive: true });
-    mic.addEventListener("touchend", () => finish(false));
-    mic.addEventListener("touchcancel", () => finish(true));
-    mic.addEventListener("click", (e) => { if (!("ontouchstart" in window)) { if (r.cur) finish(false); else start(e.clientX); } });
-    conv.voice = { recording: () => !!r.cur, cancel: () => finish(true), start: (x) => start(x), send: () => finish(false) }; // (Ghost desktop: hold the mic or Alt+V, Esc cancels)
+    mic.addEventListener("touchend", () => { if (r.cur && !r.cur.tap) finish(false); });
+    mic.addEventListener("touchcancel", () => { if (r.cur && !r.cur.tap) finish(true); });
+    mic.addEventListener("click", (e) => { if (!("ontouchstart" in window) && !iosShell()) { if (r.cur) finish(false); else start(e.clientX); } });
+    conv.voice = { recording: () => !!r.cur, cancel: () => finish(true), start: (x) => start(x), startTap: () => start(0, true), send: () => finish(false),
+      state: () => r.cur ? { recording: true, tap: r.cur.tap, time: r.cur.time || "0:00", levels: (r.cur.levels || []).slice(-48) } : null }; // (Ghost desktop: hold the mic or Alt+V, Esc cancels)
+    initDictation(ctx, screen, conv);
+  }
+
+  // a72: the iOS app's mic is dictation (GhostDictation.swift: Whisper on the owner's PC, else Apple on-device): a tap
+  // starts it and a second tap (or ✓) puts the words in the box, editable; a hold is push-to-talk; ✕ cancels. Native
+  // glass draws its own; this is the CSS glass composer's (iOS < 26, Reduce Transparency, Native Glass off).
+  function initDictation(ctx, screen, conv) {
+    if (!iosShell()) return;
+    const mic = conv.micBtn;
+    const post = (msg) => { try { window.webkit.messageHandlers.dg.postMessage(msg).catch(() => {}); } catch (e) {} };
+    const bar = el("div", "gh-dict-bar");
+    bar.innerHTML = '<button class="gh-dict-cancel gh-hit" aria-label="Cancel dictation"></button><span class="gh-rec-dot"></span><span class="gh-dict-time">0:00</span><span class="gh-rec-wave gh-dict-wave"></span><span class="gh-dict-note"></span><button class="gh-dict-done gh-hit gh-press" aria-label="Stop and insert the words"></button>';
+    screen.querySelector(".gh-composer").appendChild(bar);
+    bar.querySelector(".gh-dict-cancel").appendChild(icon("close", 16));
+    bar.querySelector(".gh-dict-done").appendChild(icon("check", 18));
+    mic.setAttribute("aria-label", "Dictate");
+    let phase = "idle", downAt = 0, startedHere = false;
+    const stop = () => { post({ op: "dictate", phase: "stop", draft: conv.textarea.value }); };
+    bar.querySelector(".gh-dict-cancel").addEventListener("click", () => { haptic("light"); post({ op: "dictate", phase: "cancel" }); });
+    bar.querySelector(".gh-dict-done").addEventListener("click", stop);
+    mic.addEventListener("touchstart", () => { downAt = nowMs(); startedHere = phase === "idle"; if (startedHere) post({ op: "dictate", phase: "start" }); }, { passive: true });
+    mic.addEventListener("touchend", () => {
+      const held = nowMs() - downAt > 300; downAt = 0;
+      if (startedHere ? held : phase === "recording") stop(); // a hold = push-to-talk; a tap while recording = done
+    }, { passive: true });
+    window.__ghostDictation = {
+      update(st) {
+        phase = st && st.phase || "idle";
+        bar.dataset.on = phase === "idle" && !(st && st.note) ? "0" : "1";
+        bar.dataset.phase = phase;
+        bar.querySelector(".gh-dict-time").textContent = Math.floor((st.elapsed || 0) / 60) + ":" + String((st.elapsed || 0) % 60).padStart(2, "0");
+        const wave = bar.querySelector(".gh-dict-wave");
+        if (phase === "recording") wave.replaceChildren(...(st.levels || []).slice(-40).map((l) => { const b = el("i"); b.style.height = Math.max(3, Math.round(l * 22)) + "px"; return b; }));
+        bar.querySelector(".gh-dict-note").textContent = phase === "transcribing" ? "Writing it down…" : phase === "idle" ? (st.note || "") : "";
+      },
+      result(r) {
+        if (!r || typeof r.text !== "string") return;
+        if (!r.said) { ctx.showToast("Didn't catch that"); return; }
+        conv.textarea.value = r.text;
+        conv.textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        conv.textarea.focus();
+        if (r.source === "phone" && r.why) ctx.showToast("Transcribed on this iPhone: " + r.why);
+      },
+    };
   }
 
   // ---- Save to Photos (the app writes to the camera roll; nothing is sent to Snapchat) ------------------
@@ -19134,6 +19838,7 @@
     home.style.transform = showConv ? "translate3d(-30%,0,0)" : "translate3d(0,0,0)";
     shade.style.opacity = showConv ? "0.15" : "0";
     ctx.state.navProgress = showConv ? 1 : 0;
+    if (ctx.ngNav) ctx.ngNav(showConv ? 0 : 1, showConv ? -0.3 : 0, animate);
     if (animate) restScreensLater(ctx, 1, 400); else restScreens(ctx, 1);
     if (ctx.gd) gdSync(ctx);
   }
@@ -19156,6 +19861,7 @@
       home.style.transform = `translate3d(${-dir * 30 * p}%,0,0)`;
       shade.style.opacity = String(0.15 * p);
       ctx.state.navProgress = p;
+      if (ctx.ngNav) ctx.ngNav(dir * (1 - p), -dir * 0.3 * p, animate); // native glass moves with it (a72)
       // settled (not mid-drag): drop the layers once the spring has finished
       if (animate) restScreensLater(ctx, dir, 420); else if (!g) restScreens(ctx, dir);
     }
