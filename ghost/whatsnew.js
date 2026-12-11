@@ -9,6 +9,14 @@
 //   - If a build ships several versions at once (e.g. 1.15.0 inside 1.16.0), put the bullets of all of them
 //     in the newest entry.
 window.GHOST_WHATS_NEW = {
+  "1.20.1": {
+    items: [
+      { t: "Chats look more like iMessage: solid blue bubbles, no ticks or times inside them, and Delivered or Opened under your last message." },
+      { t: "Hold a message to see when it was sent or received." },
+      { t: "Reactions are a little bigger, and on your own messages they sit on the left corner, like iMessage." },
+      { t: "The name at the top of a chat lines up with their picture." },
+    ],
+  },
   "1.20.0": {
     items: [
       { t: "Meet Apple Glass: a darker inbox with a floating tab bar, filters for unread chats, snaps and groups, and how long ago (2m, 1h).", how: "Settings > Appearance > Apple Glass" },

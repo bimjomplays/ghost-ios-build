@@ -280,7 +280,9 @@ final class GhostGlassChrome: UIView, UITextViewDelegate {
             }
             titleGlass.frame = tr
             let tw = max(0, tr.width - textX - 15)
-            titleName.frame = CGRect(x: textX, y: tr.height / 2 - 16, width: tw, height: 17.5)
+            // no subtitle (a 1:1 with nothing to say under the name): the name is centred on the avatar (1.20.1)
+            titleSub.isHidden = sub.isEmpty
+            titleName.frame = CGRect(x: textX, y: sub.isEmpty ? (tr.height - 17.5) / 2 : tr.height / 2 - 16, width: tw, height: 17.5)
             titleSub.frame = CGRect(x: textX, y: tr.height / 2 + 2.5, width: tw, height: 13.5)
             titleGlass.accessibilityLabel = (titleName.text ?? "") + ", " + sub
             setShown(titleGlass, true)
@@ -1048,7 +1050,9 @@ final class GhostGlassChrome: UIView, UITextViewDelegate {
                 band.isUserInteractionEnabled = false
                 let lines = head["lines"] as? [String] ?? []
                 for (i, line) in lines.enumerated() {
-                    let l = UILabel(frame: CGRect(x: 16, y: i == 0 ? f.height / 2 - 21 : f.height / 2 + 2, width: f.width - 100, height: 19))
+                    // one line (the time alone): centred in the band, not clipped at its top (1.20.1)
+                    let y = lines.count == 1 ? (f.height - 19) / 2 : i == 0 ? f.height / 2 - 21 : f.height / 2 + 2
+                    let l = UILabel(frame: CGRect(x: 16, y: y, width: f.width - (lines.count == 1 ? 32 : 100), height: 19))
                     l.text = line
                     l.font = i == 0 ? .systemFont(ofSize: 14, weight: .semibold) : .systemFont(ofSize: 13)
                     l.textColor = i == 0 ? .white : UIColor(red: 235 / 255, green: 235 / 255, blue: 245 / 255, alpha: 0.62)
