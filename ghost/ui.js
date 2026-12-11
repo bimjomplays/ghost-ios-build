@@ -230,6 +230,17 @@
     const d = new Date(ts);
     return `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
   }
+  // Apple Glass (1.20.2): iMessage's own stamp between days, the day in semibold and the first message's time after it:
+  // "Today 9:41 AM", "Yesterday 9:41 PM", "Tuesday 3:12 PM" within the week, "Thu, Dec 3 at 3:12 PM", older years with the year
+  const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function fmtAppleDayStamp(ts) {
+    const today0 = startOfDay(Date.now()), d0 = startOfDay(ts), d = new Date(ts), clock = fmtClock(ts);
+    if (d0 === today0) return ["Today", clock];
+    if (today0 - d0 === DAY_MS) return ["Yesterday", clock];
+    if (today0 - d0 > 0 && today0 - d0 <= 6 * DAY_MS) return [WEEKDAYS_LONG[d.getDay()], clock];
+    const day = `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+    return [d.getFullYear() === new Date().getFullYear() ? day : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`, "at " + clock];
+  }
   function fmtDuration(sec) {
     sec = Math.max(0, Math.round(sec || 0));
     const m = Math.floor(sec / 60), s = sec % 60;
@@ -2555,10 +2566,10 @@
           if (/^Video/.test(m.text || "") && !/^Video/.test(last.system.text || "")) last.system = m;
           continue;
         }
-        groups.push({ daySep, system: m }); cur = null; continue;
+        groups.push({ daySep, dayTs: m.ts, system: m }); cur = null; continue;
       }
       if (!continuesFromPrev || !cur || i === start) {
-        cur = { daySep, from: m.from, first: true, items: [m] };
+        cur = { daySep, dayTs: m.ts, from: m.from, first: true, items: [m] };
         groups.push(cur);
       } else cur.items.push(m);
     }
@@ -2596,7 +2607,7 @@
     if (!groups.length && total === 0) frag.appendChild(loadingHere ? chatLoadEl(ctx, conv, false) : chatEmptyEl());
     for (const g of groups) {
       if (g.unreadDivider) { frag.appendChild(unreadSepEl()); continue; }
-      if (g.daySep) frag.appendChild(sepEl(g.daySep));
+      if (g.daySep) frag.appendChild(isAppleGlass() ? appleDaySepEl(g.dayTs) : sepEl(g.daySep));
       if (g.system) { frag.appendChild(systemLineEl(g.system, ctx)); continue; }
       if (g.ghost) { frag.appendChild(g.ghost.kind === "game" ? ggCardEl(ctx, g.ghost.it) : g.ghost.kind === "poll" ? gxPollCardEl(ctx, gxConv, g.ghost.pid, g.ghost.it, conv._gx.votes.get(g.ghost.pid)) : gxPinLineEl(ctx, gxConv, g.ghost.it)); continue; }
       const isMe = g.from && meId && g.from.id === meId;
@@ -2750,6 +2761,15 @@
   }
 
   function sepEl(text) { const e = el("div", "gh-day-sep"); e.textContent = text; return e; }
+  // Apple Glass: plain grey text in the thread like iMessage, never pinned (1.20.1's sticky pills piled up mid-screen)
+  function appleDaySepEl(ts) {
+    const [day, time] = fmtAppleDayStamp(ts), e = el("div", "gh-day-sep");
+    e.dataset.apple = "1";
+    const d = el("b", "gh-day-sep-day"), t = el("span", "gh-day-sep-time");
+    d.textContent = day; t.textContent = time;
+    e.append(d, " ", t);
+    return e;
+  }
   function unreadSepEl() { const e = el("div", "gh-unread-sep"); e.textContent = "Unread Messages"; return e; }
   function chatEmptyEl() {
     const e = el("div", "gh-chat-empty");
@@ -3626,8 +3646,9 @@
   // Floating date pill, like Telegram: while you scroll, the day's date rides at the top; a moment after you stop
   // it fades away instead of sitting on top of a bubble (it looked like a layout collision at rest).
   function markStuckDates(ctx) {
-    const m = ctx.conv.messages;
+    const m = ctx.conv.messages, inline = isAppleGlass(); // Apple Glass dates sit in the thread: never stuck
     for (const sep of m.querySelectorAll(".gh-day-sep")) {
+      if (inline) { delete sep.dataset.stuck; continue; }
       // stuck = it has been carried down over the content that follows it (in normal flow that content starts
       // below the pill)
       const next = sep.nextElementSibling;
@@ -13959,10 +13980,12 @@
   }
   // ---- TikTok links in Snapchat chats (Ghost 1.9.0): a preview card that plays right in the chat ----
   // www.tiktok.com/@user/video/<id> · /@user/photo/<id> · m.tiktok.com/v/<id>.html · vm./vt.tiktok.com/<code> ·
-  // www.tiktok.com/t/<code> (short links are followed natively: TikTokFeed.swift "resolve", TikTok hosts only)
+  // www.tiktok.com/t/<code> (short links are followed natively: TikTokFeed.swift "resolve", TikTok hosts only).
+  // The handle can be empty: TikTok's short links now redirect to www.tiktok.com/@/video/<id>?_r=1&... (curl
+  // 2026-12-11), and that's also what gets copied from a browser after following one
   const TT_URL_RE = /https?:\/\/(?:(?:www|m|vm|vt)\.)?tiktok\.com\/[^\s<>"]+[^\s<>".,;:!?)\]']/i;
   function ttParseLink(url) {
-    let m = /^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.]{1,40})\/(video|photo)\/(\d{5,30})/i.exec(url);
+    let m = /^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.]{0,40})\/(video|photo)\/(\d{5,30})/i.exec(url);
     if (m) return { url, handle: m[1], kind: m[2].toLowerCase(), id: m[3] };
     m = /^https?:\/\/m\.tiktok\.com\/v\/(\d{5,30})\.html/i.exec(url);
     if (m) return { url, kind: "video", id: m[1] };
@@ -14074,7 +14097,9 @@
     v.media.innerHTML = "";
     v.media.appendChild(el("div", "gh-spinner gh-viewer-spinner"));
     const live = () => v.loadToken === token && v.el.dataset.open === "1";
-    const get = async (it) => { const b = await ttBlob(it.play, true, live); if (!b || !b.size) throw new Error("empty"); return b; };
+    // TikTok answers some addresses with a 20-byte placeholder ("BBBB...", labelled video/mp4, HTTP 200/206; even its own
+    // page can't play those, curl + WebKit 2026-12-11): a "video" under 1 KB is a failed download, not something to play
+    const get = async (it) => { const b = await ttBlob(it.play, true, live); if (!b || b.size < 1024) throw new Error(b && b.size ? "not a video (" + b.size + " bytes)" : "empty"); return b; };
     try {
       let blob = null;
       try { blob = await get(e.item); }
@@ -14099,7 +14124,8 @@
       }
     } catch (err) {
       gtrail("ttlink play failed: " + ((err && err.message) || err));
-      if (live()) { closeViewer(ctx); ctx.showToast("Couldn't play that TikTok"); }
+      // can't play it here: the link opens instead (TikTok's app or the browser), like the plain card does
+      if (live()) { closeViewer(ctx); ctx.showToast("Couldn't play that TikTok here - opening it"); if (e.url) openLink(e.url); }
     } finally { card.dataset.busy = "0"; }
   }
   async function ttOpenSharedVideo(ctx, itemId) {

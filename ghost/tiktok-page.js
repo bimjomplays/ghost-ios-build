@@ -164,6 +164,16 @@
     const c = compact(it);
     return { items: c ? [c] : [] };
   }
+  // a video's own page (/@<handle>/video/<id>; TikTok's short links now land on /@/video/<id>, no handle): its
+  // rehydration data carries the whole item. The mobile site (iPhone Safari, Ghost's user agent) calls it
+  // webapp.reflow.video.detail, the desktop site webapp.video-detail. A deleted or private video has a non-zero
+  // statusCode (10204) and no itemInfo: no items.
+  function parseVideoPage(html) {
+    const sc = rehydrate(html);
+    const vd = sc && (sc["webapp.reflow.video.detail"] || sc["webapp.video-detail"]);
+    const c = compact(vd && vd.itemInfo && vd.itemInfo.itemStruct);
+    return { items: c ? [c] : [] };
+  }
   function parseTagPage(html) {
     const sc = rehydrate(html), cd = sc && sc["webapp.challenge-detail"], ci = cd && cd.challengeInfo;
     if (!ci || !ci.challenge) return { tag: null };
@@ -358,10 +368,11 @@
     tag: (p) => /^[\p{L}\p{N}_]{1,80}$/u.test(String(p.name || "")) ? ["/tag/" + encodeURIComponent(p.name), "html", parseTagPage] : null,
     tagVideos: (p) => idOk(p.id) ? ["/api/challenge/item_list/?" + enc(Object.assign(withCommon(), { challengeID: p.id, count: 30, cursor: clean(p.cursor || 0, 40), coverFormat: 2 })), "json", parseItemList] : null,
     sound: (p) => idOk(p.id) ? ["/music/" + (clean(p.slug, 80).replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "original-sound") + "-" + p.id, "html", parseMusicPage] : null,
-    // one video by id (a TikTok shared in a message): /api/item/detail/ -> itemInfo.itemStruct
-    // /api/item/detail/ answers an empty body on the website now (checked on the phone 2026-09-29), so a single video
-    // (a TikTok shared in a DM) comes from TikTok's own embed page, whose state carries the play URL
-    item: (p) => idOk(p.id) ? ["/embed/v2/" + p.id, "html", parseEmbedPage] : null,
+    // one video by id (a TikTok link in a chat, a TikTok shared in a DM). /api/item/detail/ answers an empty body on
+    // the website (checked on the phone 2026-09-29); /embed/v2/<id> used to carry the item but is now TikTok's new
+    // /player/v1 page with no video data (curl 2026-12-11), so the video's own page comes first (/@/video/<id>: TikTok
+    // serves it without the handle) and the old embed page is only tried when that gives nothing
+    item: (p) => idOk(p.id) ? ["/@/video/" + p.id, "html", parseVideoPage, ["/embed/v2/" + p.id, "html", parseEmbedPage]] : null,
     // a creator's latest ~10 videos, instantly, from TikTok's creator embed (the full list comes from the desktop page)
     userEmbed: (p) => handleOk(p.uniqueId) ? ["/embed/@" + p.uniqueId, "html", parseCreatorEmbed] : null,
     soundVideos: (p) => idOk(p.id) ? ["/api/music/item_list/?" + enc(Object.assign(withCommon(), { musicID: p.id, count: 30, cursor: clean(p.cursor || 0, 40), coverFormat: 2 })), "json", parseItemList] : null,
@@ -386,6 +397,15 @@
     if (!spec) return { error: "unsupported" };
     if (Date.now() < Q.blockedUntil) return { captcha: true };
     await signerReady();
+    const out = await runSpec(spec, signal);
+    // a spec's 4th part: another page to read when the first one had nothing (a captcha stops there)
+    if (spec[3] && !out.captcha && !(out.items && out.items.length)) {
+      const alt = await runSpec(spec[3], signal);
+      if (alt.captcha || (alt.items && alt.items.length)) return alt;
+    }
+    return out;
+  }
+  async function runSpec(spec, signal) {
     const [path, how, parse] = spec;
     let res, text;
     try {

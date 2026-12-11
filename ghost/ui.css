@@ -4917,24 +4917,29 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 :host([data-apple-glass]) .gh-reaction-pill .gh-reaction-count { line-height: 14px; }
 /* the thread's other pieces in v6's language: day stamps as quiet text (a glass chip only while pinned over
    moving messages), the read line like v6's "Delivered" line, typing in a #1F1F23 bubble, glass reply bar and jump */
-:host([data-apple-glass]) .gh-messages .gh-day-sep {
+/* 1.20.2 (a74): iMessage's date stamp. Plain grey text in its own gap in the thread ("Today 9:41 AM", the day in
+   semibold), never sticky: 1.20.1's sticky pills all clung to one spot and piled up over the bubbles mid-screen while
+   scrolling up. Nothing pinned means nothing to stack, no pill to paint and no per-scroll work. */
+:host([data-apple-glass]) .gh-messages .gh-day-sep,
+:host([data-apple-glass]) .gh-messages .gh-day-sep[data-stuck] {
   --gh-pill-bg: transparent;
-  margin: 8px 0 10px;
-  padding: 4px 10px;
-  min-width: 0;
+  position: static;
+  background: none !important;
   box-shadow: none;
+  transition: none;
+  opacity: 1;
+  pointer-events: auto;
+  margin: 14px 0 6px;
+  padding: 0 12px;
+  border-radius: 0;
+  min-width: 0;
   font-size: 11.5px;
   line-height: 14px;
-  font-weight: 600;
-  letter-spacing: -0.1px;
-  color: rgba(235, 235, 245, 0.44);
-  top: calc(var(--gh-safe-t) + 58px);
+  font-weight: 400;
+  letter-spacing: -0.06px;
+  color: rgba(235, 235, 245, 0.6);
 }
-:host([data-apple-glass]) .gh-messages .gh-day-sep[data-stuck="1"] {
-  --gh-pill-bg: rgba(28, 30, 38, 0.92);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.4);
-  color: rgba(235, 235, 245, 0.72);
-}
+:host([data-apple-glass]) .gh-messages .gh-day-sep-day { font-weight: 600; }
 :host([data-apple-glass]) .gh-unread-sep { margin: 10px 2px 8px; font-size: 11.5px; line-height: 14px; font-weight: 600; letter-spacing: -0.1px; color: #5ea6ff; }
 :host([data-apple-glass]) .gh-unread-sep::before, :host([data-apple-glass]) .gh-unread-sep::after { height: 0.5px; background: rgba(94, 166, 255, 0.35); }
 :host([data-apple-glass]) .gh-seen {
