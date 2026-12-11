@@ -4523,6 +4523,10 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
   grid-row: 1 / 3;
   align-self: center;
 }
+/* no subtitle (a 1:1 with nothing to say under the name): one row, the name centred on the avatar (1.20.1; the
+   empty second row held it 7px high) */
+:host([data-apple-glass]) .gh-conv-header .gh-header-title:has(> .gh-conv-sub[style*="none"]) { grid-template-rows: auto; row-gap: 0; }
+:host([data-apple-glass]) .gh-header-title:has(> .gh-conv-sub[style*="none"]) > .gh-glass-title-avatar { grid-row: 1; }
 :host([data-apple-glass]) .gh-glass-title-avatar:not([data-cluster="1"]) {
   width: 28px;
   height: 28px;
@@ -4655,28 +4659,18 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 }
 :host([data-apple-glass]) .gh-group[data-me="0"] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { max-width: 240px; }
 :host([data-apple-glass]) .gh-group[data-me="1"] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) {
-  --tail-bg: #0066ee;
+  --tail-bg: #0a7aff;
   max-width: 214px;
-  background: linear-gradient(180deg, #1e90ff 0%, #0a7aff min(55%, calc(100% - 30px)), #0066ee calc(100% - 22px));
-}
-/* v6's sapphire glow (0 6px 20px) as one painted gradient behind the bubble: a blurred shadow per bubble
-   quadrupled the scroll check's slow frames */
-:host([data-apple-glass]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker):not(.gh-media))::before {
-  content: "";
-  position: absolute;
-  inset: -16px -18px -26px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(closest-side, rgba(0, 102, 238, 0.30) 62%, rgba(0, 102, 238, 0.10) 82%, rgba(0, 102, 238, 0) 100%);
+  /* one solid iMessage blue, no gradient and no glow behind it (1.20.1) */
+  background: #0a7aff;
 }
 :host([data-apple-glass]) .gh-group .gh-msg-wrap:not(:first-child) .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker),
 :host([data-apple-glass]) .gh-group .gh-msg-wrap:not(:last-child) .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { border-radius: 20px; }
-:host([data-apple-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker) { background: #0a7aff; }
 /* the iOS 26 Messages tail on the last bubble of a run, traced from Apple's own image (Round 9 tails): the bubble's
    corner on its side swells out of its 20px round into an S that turns straight down, then a small hook hangs 7px
    below the bubble with its tip about 8px in from the side. Painted as one SVG background (decoded once, no mask:
    a68's scroll cost; no square corner or separate block: a72, the owner saw a detached notched square). The box overlaps
-   the bubble's corner (only its padding, never text), so the sent gradient holds one colour over its last 22px. */
+   the bubble's corner (only its padding, never text), in the bubble's own solid colour. */
 :host([data-apple-glass]) .gh-bubble[data-tail="1"] { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
 :host([data-apple-glass]) .gh-bubble[data-tail="1"]::before {
   display: block !important;
@@ -4691,9 +4685,6 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 :host([data-apple-glass]) .gh-group[data-me="1"] .gh-bubble[data-tail="1"]::before {
   right: 0;
   left: auto;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.5 22 29'%3E%3Cpath fill='%230066ee' d='M22 -1.5L22 1C22 10 19 14.5 14.5 16C12.4 16.8 11.8 18 11.8 19.6C11.8 22.5 12.6 24.7 13.6 25.9Q14.5 27 13.1 26.8L1.6 20.5Q1 20.05 0 20L0.5 18.5A20 20 0 0 0 20.5 -1.5Z'/%3E%3C/svg%3E");
-}
-:host([data-apple-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-bubble[data-tail="1"]::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.5 22 29'%3E%3Cpath fill='%230a7aff' d='M22 -1.5L22 1C22 10 19 14.5 14.5 16C12.4 16.8 11.8 18 11.8 19.6C11.8 22.5 12.6 24.7 13.6 25.9Q14.5 27 13.1 26.8L1.6 20.5Q1 20.05 0 20L0.5 18.5A20 20 0 0 0 20.5 -1.5Z'/%3E%3C/svg%3E");
 }
 
@@ -4706,7 +4697,7 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 :host([data-apple-glass]) .gh-group[data-me="0"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) { max-width: 240px; }
 :host([data-apple-glass]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
   max-width: 214px;
-  background: linear-gradient(180deg, #1e90ff 0%, #0a7aff min(55%, calc(100% - 30px)), #0066ee calc(100% - 22px));
+  background: #0a7aff;
 }
 :host([data-apple-glass]) .gh-msg-swipe:has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) > .gh-reply-quote {
   margin: 0 11px 8px;
@@ -4746,30 +4737,14 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 :host([data-apple-glass][data-flat-bubbles]) .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
   background: #1f1f23;
 }
-:host([data-apple-glass][data-flat-bubbles]) .gh-group[data-me="1"] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
-  background: #0a7aff;
-}
 :host([data-apple-glass]) .gh-group[data-me="1"] .gh-reply-quote::before {
   background: rgba(255, 255, 255, 0.94);
 }
 :host([data-apple-glass]) .gh-group[data-me="1"] .gh-reply-quote b { color: rgba(255, 255, 255, 0.96); }
 
-/* times off (the default): v6 bubbles carry no clock or ticks; who has seen it is in the long-press header */
-:host([data-apple-glass][data-no-times]) .gh-bubble-meta { display: none; }
-/* times on: one quiet line in the corner, like v6's Snap pill times */
-:host([data-apple-glass]) .gh-bubble > .gh-bubble-meta:not(.gh-media-meta):not(.gh-sticker-meta) {
-  margin: 4px -2px -3px 10px;
-  gap: 3px;
-  font-size: 11.5px;
-  line-height: 14px;
-  font-weight: 500;
-  letter-spacing: -0.1px;
-  font-variant-numeric: tabular-nums;
-  color: rgba(235, 235, 245, 0.5);
-  text-shadow: none;
-}
-:host([data-apple-glass]) .gh-group[data-me="1"] .gh-bubble > .gh-bubble-meta:not(.gh-media-meta):not(.gh-sticker-meta) { color: rgba(255, 255, 255, 0.72); }
-:host([data-apple-glass]) .gh-bubble-meta .gh-tick { width: 13px; height: 13px; }
+/* no clock, "edited" or ticks in any bubble, photo or sticker (1.20.1, Show Message Times or not): hold a message for its
+   time (the menu's header), and the grey line under your last message says Sending… / Delivered / Opened */
+:host([data-apple-glass]) .gh-bubble-meta { display: none; }
 
 /* The existing dark timestamp fill and text shadow remain readable without
    live blur on each photo or sticker that moves with the message scroller. */
@@ -4907,24 +4882,24 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 /* Tapbacks: glass chips on the bubble's top corner, Snapchat's reaction art, the count from 2 up */
 :host([data-apple-glass]) .gh-msg-swipe > .gh-reactions {
   position: absolute;
-  top: -19.5px;
+  top: -20px;
   right: -5.5px;
   z-index: 4;
   margin: 0;
   gap: 1px;
   flex-wrap: nowrap;
 }
+/* iMessage: on your own messages the tapback sits on the bubble's top-LEFT corner (theirs: top-right) */
+:host([data-apple-glass]) .gh-group[data-me="1"] .gh-msg-swipe > .gh-reactions { right: auto; left: -5.5px; }
 :host([data-apple-glass]) .gh-reaction-pill {
-  /* v6's 1.5pt black ring as a border, its highlight as a gradient line, no blurred shadow (moving content) */
-  height: 29px;
+  /* v6's 1.5pt black ring as a border, no blurred shadow (moving content); no white highlight line on top (1.20.1) */
+  height: 30px;
   box-sizing: border-box;
-  padding: 0 7px;
+  padding: 0 6px;
   gap: 3.5px;
   border: 1.5px solid #000000;
-  border-radius: 14.5px;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.34)) top / 100% 0.75px no-repeat,
-    linear-gradient(155deg, rgb(64, 66, 78) 0%, rgb(36, 37, 46) 100%);
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgb(64, 66, 78) 0%, rgb(36, 37, 46) 100%);
   box-shadow: none;
   font-family: "SF Pro Rounded", "SF Pro", -apple-system, system-ui, sans-serif;
   font-size: 11.5px;
@@ -4934,18 +4909,11 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
   font-variant-numeric: tabular-nums;
   color: #ffffff;
 }
-:host([data-apple-glass]) .gh-group[data-me="0"] .gh-reaction-pill {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.34)) top / 100% 0.75px no-repeat,
-    linear-gradient(155deg, rgb(64, 66, 78) 0%, rgb(36, 37, 46) 100%);
-}
 :host([data-apple-glass]) .gh-reaction-pill[data-mine="1"],
 :host([data-apple-glass]) .gh-group[data-me="0"] .gh-reaction-pill[data-mine="1"] {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.42)) top / 100% 0.75px no-repeat,
-    linear-gradient(155deg, #2894ff 0%, #0a7aff 100%);
+  background: linear-gradient(155deg, #2894ff 0%, #0a7aff 100%);
 }
-:host([data-apple-glass]) .gh-reaction-pill .gh-snap-react { width: 16px; height: 17px; margin: 0; object-fit: contain; }
+:host([data-apple-glass]) .gh-reaction-pill .gh-snap-react { width: 20px; height: 22px; margin: 0; object-fit: contain; }
 :host([data-apple-glass]) .gh-reaction-pill .gh-reaction-count { line-height: 14px; }
 /* the thread's other pieces in v6's language: day stamps as quiet text (a glass chip only while pinned over
    moving messages), the read line like v6's "Delivered" line, typing in a #1F1F23 bubble, glass reply bar and jump */
@@ -4979,7 +4947,8 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
   color: rgba(235, 235, 245, 0.62);
 }
 :host([data-apple-glass]) .gh-seen[data-side="left"] { margin-left: 40px; }
-:host([data-apple-glass]) .gh-seen[data-state="opened"] .gh-seen-word { color: #5ea6ff; font-weight: 500; }
+:host([data-apple-glass]) .gh-seen[data-state="opened"] .gh-seen-word { color: inherit; font-weight: 500; } /* iMessage: grey, like Delivered */
+:host([data-apple-glass]) .gh-msg-status-fail { margin: 5px 4px 0; font-size: 12.5px; line-height: 16px; font-weight: 500; letter-spacing: -0.15px; }
 :host([data-apple-glass]) .gh-seen-faces .gh-avatar { border-color: #000000; }
 :host([data-apple-glass]) .gh-typing-row { padding: 5px 14px 6px; }
 :host([data-apple-glass]) .gh-typing-bubble { background: #1f1f23; border-radius: 20px; padding: 13px 14px; gap: 4px; }
@@ -5279,8 +5248,8 @@ mark.gh-hl { background: #ffd54a; color: #111; border-radius: 3px; padding: 0 1p
 :host([data-apple-glass]) .gh-lp-lift .gh-group-meta { opacity: 0.76; }
 :host([data-apple-glass]) .gh-lp-lift .gh-reaction-pill[data-mine="1"] { box-shadow: 0 4px 12px rgba(10, 122, 255, 0.42); }
 :host([data-apple-glass]) .gh-lp-lift .gh-msg-wrap { margin-top: 0; }
-:host([data-apple-glass]) .gh-lp-lift .gh-msg-wrap[data-reacts="1"] { margin-top: 12px; }
-:host([data-apple-glass]) .gh-lp-lift .gh-group-meta + .gh-msg-wrap[data-reacts="1"] { margin-top: 12px; }
+:host([data-apple-glass]) .gh-lp-lift .gh-msg-wrap[data-reacts="1"] { margin-top: 21px; } /* the chip stands 20px above the bubble (the lift clips) */
+:host([data-apple-glass]) .gh-lp-lift .gh-group-meta + .gh-msg-wrap[data-reacts="1"] { margin-top: 12px; } /* beside the name (v6) */
 :host([data-apple-glass]) .gh-lp-lift .gh-group[data-me] .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker),
 :host([data-apple-glass]) .gh-lp-lift .gh-group[data-me] .gh-msg-swipe:has(> .gh-reply-quote):has(> .gh-bubble:not(.gh-gif-bubble):not(.gh-sticker)) {
   max-width: 302px;

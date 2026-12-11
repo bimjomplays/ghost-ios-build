@@ -2684,14 +2684,22 @@
 
   // Read receipts under the newest message. 1:1: "Delivered" / "Opened" under your last message (like Snapchat).
   // Groups: "Seen by" + the faces of everyone who has read the newest message; tap for the names.
+  // Apple Glass (1.20.1): bubbles carry no ticks, so this grey line is the status, iMessage-style: "Sending…" while
+  // it goes out, then Delivered / Opened; a failed one has its own red "Not Delivered" line (messageWrapEl).
   function seenRowEl(ctx, all) {
     let m = null;
     for (let i = all.length - 1; i >= 0; i--) if (all[i].kind !== "system" && all[i].kind !== "call") { m = all[i]; break; }
-    if (!m || m.pending || m.failed || m.retained) return null;
+    if (!m || m.failed || m.retained) return null;
     const convId = ctx.state.currentConvId;
     const cd = ctx.state.convById.get(convId) || {};
     const meId = ctx.state.me && ctx.state.me.id;
     const mine = m.fromMe || (m.from && m.from.id === meId);
+    if (m.pending) {
+      if (!mine || !isAppleGlass()) return null;
+      const row = el("div", "gh-seen"); row.dataset.side = "right"; row.dataset.state = "sending";
+      const w = el("span", "gh-seen-word"); w.textContent = "Sending\u2026"; row.appendChild(w);
+      return row;
+    }
     const seen = (m.seenBy || []).filter((id) => id !== meId);
     const row = el("div", "gh-seen");
     row.dataset.side = mine ? "right" : "left";
@@ -2801,7 +2809,7 @@
     if (m.reactions && m.reactions.length) { swipe.appendChild(reactionsEl(ctx, m)); wrap.dataset.reacts = "1"; }
     if (isMe && m.failed) {
       const status = el("div", "gh-msg-status-fail");
-      status.textContent = "Not delivered — tap to retry";
+      status.textContent = isAppleGlass() ? "Not Delivered" : "Not delivered — tap to retry";
       swipe.appendChild(status);
     }
     wrap.append(hint, swipe);
@@ -2809,6 +2817,8 @@
   }
   // time + delivery ticks, rendered as a floated trailing element inside the bubble's flow-root so text
   // wraps around it exactly the way Telegram's own trailing timestamp does (see .gh-bubble-meta in ui.css).
+  // Apple Glass (1.20.1) hides it: no times or ticks in bubbles; the time is in the long-press menu's header and
+  // the status in the grey line under your last message (seenRowEl).
   // Glass distinguishes delivered/read using the same opened/seenBy state as seenRowEl. Other themes
   // retain their existing double-tick presentation. Never infer a read from a successful send.
   function tickMetaEl(m, isMe, extraClass) {
@@ -2899,7 +2909,7 @@
       const emoji = c.r.emoji;
       const pill = el("div", "gh-reaction-pill gh-press");
       pill.dataset.mine = c.mine ? "1" : "0";
-      pill.appendChild(reactionIcon(c.r, isAppleGlass() ? 16 : 18));
+      pill.appendChild(reactionIcon(c.r, isAppleGlass() ? 20 : 18));
       if (isAppleGlass()) { // v6 tapback: the reaction, its count from 2 up (who reacted: tap it)
         if (c.count > 1) { const n = el("span", "gh-reaction-count"); n.textContent = String(c.count); pill.appendChild(n); }
       } else if (group && c.count <= 3) { // Telegram-style: the faces of who reacted, else the count
@@ -4307,6 +4317,7 @@
     const t1 = el("span");
     if (!mine && !message.retained && !pref("readReceipts")) { line1.dataset.unseen = "1"; line1.appendChild(agIcon("unseen", 14, 14)); t1.textContent = "Read unseen \u00b7 " + when; }
     else t1.textContent = (mine ? "Sent \u00b7 " : "Received \u00b7 ") + when;
+    if (message.edited) t1.textContent += " \u00b7 Edited"; // bubbles carry no "edited" mark in Apple Glass
     line1.appendChild(t1);
     s.head.appendChild(line1);
     const senderId = message.from && message.from.id;
@@ -5051,8 +5062,9 @@
     const a = ACCENT_SET[pref("accent")] || ACCENT_SET.blue;
     const w = WALLPAPERS[pref("wallpaper")] || WALLPAPERS.plain;
     const isAppleGlass = th === "appleGlass";
-    const out1 = (isAppleGlass && pref("accent") === "blue") ? "#1e90ff" : a[2];
-    const out2 = (isAppleGlass && pref("accent") === "blue") ? "#0066ee" : a[3];
+    // Apple Glass blue is one solid iMessage blue (1.20.1; was a #1e90ff -> #0066ee gradient)
+    const out1 = (isAppleGlass && pref("accent") === "blue") ? "#0a7aff" : a[2];
+    const out2 = (isAppleGlass && pref("accent") === "blue") ? "#0a7aff" : a[3];
     const set = (k, v) => host.style.setProperty(k, v);
     set("--gh-bg-app", t.app); set("--gh-bg-list", t.list); set("--gh-bg-header", t.header);
     set("--gh-bg-panel", t.panel); set("--gh-bg-panel-2", t.panel2); set("--gh-bg-input", t.input);
@@ -5661,7 +5673,8 @@
       setRow(g, { label: "Double-Tap Reaction", value: dtr.name, onClick: () => pushSettingsPage(ctx, "doubletap") });
       setRow(g, { label: "Double-Tap a Chat for Camera", toggle: { get: () => !!pref("doubleTapCamera"), set: (v) => setPref(ctx, "doubleTapCamera", v) } });
       setRow(g, { label: "Send with Return Key", toggle: { get: () => !!pref("sendOnReturn"), set: (v) => setPref(ctx, "sendOnReturn", v) } });
-      setRow(g, { label: "Show Message Times", toggle: { get: () => !!pref("showTimes"), set: (v) => setPref(ctx, "showTimes", v) } });
+      // Apple Glass bubbles never show times (1.20.1: hold a message for its time), so the switch is for other themes
+      if (!isAppleGlass()) setRow(g, { label: "Show Message Times", toggle: { get: () => !!pref("showTimes"), set: (v) => setPref(ctx, "showTimes", v) } });
       g = setGroup(body);
       setRow(g, { label: "Hidden Chats", value: String((pref("hiddenChats") || []).length), onClick: () => pushSettingsPage(ctx, "hidden") });
       g = setGroup(body, "Voice Messages");
