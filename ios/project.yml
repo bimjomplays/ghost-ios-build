@@ -14,7 +14,7 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Ghost
-        CFBundleShortVersionString: "1.19.10"
+        CFBundleShortVersionString: "1.20.0"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
         UILaunchScreen:
@@ -35,7 +35,8 @@ targets:
         UIViewControllerBasedStatusBarAppearance: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: Ghost uses the camera for snaps.
-        NSMicrophoneUsageDescription: Ghost uses the microphone for videos and voice notes.
+        NSMicrophoneUsageDescription: Ghost uses the microphone for videos, voice notes and dictation.
+        NSSpeechRecognitionUsageDescription: When your PC can't be reached, Ghost turns your dictation into text on this iPhone. Nothing is sent to Apple.
         NSPhotoLibraryUsageDescription: Lets you send photos from your library.
         NSPhotoLibraryAddUsageDescription: Lets you save photos and snaps.
         NSLocationWhenInUseUsageDescription: Only when you add a weather or location sticker to a snap.

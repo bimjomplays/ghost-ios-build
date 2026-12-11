@@ -9,6 +9,15 @@
 //   - If a build ships several versions at once (e.g. 1.15.0 inside 1.16.0), put the bullets of all of them
 //     in the newest entry.
 window.GHOST_WHATS_NEW = {
+  "1.20.0": {
+    items: [
+      { t: "Meet Apple Glass: a darker inbox with a floating tab bar, filters for unread chats, snaps and groups, and how long ago (2m, 1h).", how: "Settings > Appearance > Apple Glass" },
+      { t: "Chats get iMessage-style bubbles, each friend's name in their own colour, reactions on the bubble's corner and one-tap Snap pills." },
+      { t: "On iOS 26 the bars are Apple's own Liquid Glass. + holds Camera, Photos, Stickers and Voice Note; the smiley opens Bitmoji and GIFs.", how: "Settings > Appearance > Native Liquid Glass" },
+      { t: "Tap the mic and talk: what you say is typed into the message box, so you can fix it before you send." },
+      { t: "Hold a message for reactions and a menu that shows who has seen it, and long chats scroll more smoothly." },
+    ],
+  },
   "1.19.10": {
     items: [
       { t: "Photos in group chats now always show the photo your friend actually sent, never one of your own." },
