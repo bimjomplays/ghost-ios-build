@@ -29,12 +29,17 @@ COMBINED_GLASS_GENERATED_INFO_DIGEST = 'b31a5ca4a42428607da9fe4b3f45eddcddd9a53a
 CHAT_POLISH_POLICY = 'owner-accepted-chat-polish-1.20.1-timing-2026-12-11'
 CHAT_POLISH_APP_DIGEST = '978a07f458d234e873026539d6c9b45f4baa00143883063cddd29de88e845dfc'
 CHAT_POLISH_GENERATED_INFO_DIGEST = '0e66c6108976559c8cba1f4421fa95b0192e60e6c1adda48efc2f56b6e0b4150'
+# 1.20.2 Apple Glass date headers + TikTok link cards (a74, a75), same owner OK as 1.20.1 (2026-12-11).
+DATES_TIKTOK_POLICY = 'owner-accepted-dates-tiktok-1.20.2-timing-2026-12-11'
+DATES_TIKTOK_APP_DIGEST = '657e63817bf48cd059cf2090af84c41a4474c9a25210af1ca7471cd95999c1c1'
+DATES_TIKTOK_GENERATED_INFO_DIGEST = 'b616350a6ecc3d75fe89193626656142a591152fe9be69ec4999e7eefca5d6fe'
 # Exactly one policy per marketing version; any other version keeps the default no-red rule.
 OWNER_TIMING = {
     '1.19.9': {'policy': GLASS_POLICY, 'app': GLASS_APP_DIGEST, 'info': GLASS_GENERATED_INFO_DIGEST},
     '1.19.10': {'policy': PHOTO_POLICY, 'app': PHOTO_APP_DIGEST, 'info': PHOTO_GENERATED_INFO_DIGEST},
     '1.20.0': {'policy': COMBINED_GLASS_POLICY, 'app': COMBINED_GLASS_APP_DIGEST, 'info': COMBINED_GLASS_GENERATED_INFO_DIGEST},
     '1.20.1': {'policy': CHAT_POLISH_POLICY, 'app': CHAT_POLISH_APP_DIGEST, 'info': CHAT_POLISH_GENERATED_INFO_DIGEST},
+    '1.20.2': {'policy': DATES_TIKTOK_POLICY, 'app': DATES_TIKTOK_APP_DIGEST, 'info': DATES_TIKTOK_GENERATED_INFO_DIGEST},
 }
 TIMING_CHECK = 'no scripted-scroll frame gap > 50ms'
 BASE_FILES = 'build-userscripts.py presence.js snap-clean.js gifs-find.js userscripts-adapter.js background.js glass.css mobile.css glass.js gifs-show.js gif-picker.js gif-anim.js'.split()

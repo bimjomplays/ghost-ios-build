@@ -9,6 +9,13 @@
 //   - If a build ships several versions at once (e.g. 1.15.0 inside 1.16.0), put the bullets of all of them
 //     in the newest entry.
 window.GHOST_WHATS_NEW = {
+  "1.20.2": {
+    items: [
+      { t: "Dates in chats look like iMessage: small grey text such as \"Today 9:41 AM\" where a new day starts." },
+      { t: "Scrolling up through a chat no longer piles date pills on top of your messages." },
+      { t: "TikTok links in chats show their video card again, with the cover and who posted it." },
+    ],
+  },
   "1.20.1": {
     items: [
       { t: "Chats look more like iMessage: solid blue bubbles, no ticks or times inside them, and Delivered or Opened under your last message." },
