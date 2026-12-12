@@ -1,37 +1,37 @@
 {
   "schema": 1,
   "mode": "release",
-  "linux_checks": 1108,
+  "linux_checks": 1139,
   "full_gate_results": 48,
   "no_at_bridge": true,
   "deferred_timing": {
-    "policy": "owner-accepted-dates-tiktok-1.20.2-timing-2026-12-11",
+    "policy": "owner-accepted-own-photo-1.20.3-timing-2026-12-11",
     "status": "OWNER_ACCEPTED_DEFERRED",
-    "application_digest": "657e63817bf48cd059cf2090af84c41a4474c9a25210af1ca7471cd95999c1c1",
-    "run_id": "8ecd7b23e9cf4e85bf363d47cd71e1a8",
-    "evidence_digest": "232ac10b095e435db8d86c8023a1e67f08d6405bb9dab75935a726af544a5969",
+    "application_digest": "3cd9bb0917fb9e1ad8a5eed5f5ac064b495150e9fe06cc4ce9a5b5614edfca3c",
+    "run_id": "259098664777467ebc9a6e2e7feb0375",
+    "evidence_digest": "6a19098b050bf63fd7c2cc413b3c4342229b087ec1a5e349ccb6667e8b71de0f",
     "failures": [
       {
         "case": "s1",
         "scale": 1,
         "check": "no scripted-scroll frame gap > 50ms",
-        "frames": 2904,
-        "over_budget": 18,
-        "max_gap_ms": 66,
-        "log_sha256": "02c38ca23b1482840bb0a0c768e64107e4e958195bff1d218674cd2abca19edb",
-        "result_sha256": "4c3f8f397bbbe47ed7b1559e8583f1e6b960a9ae1b28fe9cd2490bd1dd2f8566"
+        "frames": 2870,
+        "over_budget": 36,
+        "max_gap_ms": 71,
+        "log_sha256": "7380c90f9513fad45d3935ee541d444d685c0fb67913835b19739372a6741e46",
+        "result_sha256": "66a6ee9d641172dd5a88372cc2fb6a9313a4db47bee7ee05cf718e9375c862f0"
       },
       {
         "case": "s08",
         "scale": 0.8,
         "check": "no scripted-scroll frame gap > 50ms",
-        "frames": 2888,
-        "over_budget": 40,
+        "frames": 2874,
+        "over_budget": 48,
         "max_gap_ms": 75,
-        "log_sha256": "5cd079de7ec300c27a9d82aa42ea360d9e7318c6b313d2998ca4cfb645469f55",
-        "result_sha256": "0198dd34e897d23af97305b0bb437f845c6c2d531e0fd988299434330ba19185"
+        "log_sha256": "3777a482b6555ce2ac6d149dd7fed00348dff4bf391ad6707729ee7a0ce90060",
+        "result_sha256": "fc4d0d07b89fd3ab0d647c89090a5526421fb232debad222dbfbd3db769c2092"
       }
     ]
   },
-  "digest": "75e65c11092417a44bda69d687ace91c7ca7c70541872ce92f8da1958f07d23e"
+  "digest": "3f9e7cf09a09801753c8bf954c49ddf29aa972e7d5fea1573ce56bf4394ebbb7"
 }

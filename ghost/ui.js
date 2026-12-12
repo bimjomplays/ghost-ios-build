@@ -359,7 +359,7 @@
     blockFriend: (id) => bridge.call("blockFriend", [id]),
     setNickname: (id, name) => bridge.call("setNickname", [id, name]),
     debugShape: () => bridge.call("debugShape"),
-    loadMedia: (convId, msgId) => bridge.call("loadMedia", [convId, msgId]),
+    loadMedia: (convId, msgId, opts) => bridge.call("loadMedia", opts ? [convId, msgId, opts] : [convId, msgId]),
     markStoryViewed: (userId, item) => bridge.call("markStoryViewed", [userId, item]),
     storyThumb: (userId) => bridge.call("storyThumb", [userId], 30000),
     replyToStory: (userId, item, text) => bridge.call("replyToStory", [userId, item, text], 30000),
@@ -3482,7 +3482,8 @@
       const job = mediaWaiting.shift();
       const { m, resolve } = job;
       mediaActive++;
-      api.loadMedia(m.conversationId, m.id).then((r) => (r && r.media) || [], (e) => { gtrail("media load failed " + (e && e.message || e)); return []; })
+      // which media this bubble is for (a76): the bridge answers nothing rather than another message's bytes
+      api.loadMedia(m.conversationId, m.id, { mediaRef: m.mediaRef || "", retained: !!m.retained }).then((r) => (r && r.media) || [], (e) => { gtrail("media load failed " + (e && e.message || e)); return []; })
         .then((list) => {
           if (list.length && job.ctx && job.ctx.state.currentConvId !== m.conversationId && !(job.ctx.conv && job.ctx.conv.peekId === m.conversationId)) {
             // finished after you left that chat: nothing shows it, so don't keep it (see dropQueuedMedia)

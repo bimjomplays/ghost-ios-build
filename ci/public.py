@@ -33,6 +33,10 @@ CHAT_POLISH_GENERATED_INFO_DIGEST = '0e66c6108976559c8cba1f4421fa95b0192e60e6c1a
 DATES_TIKTOK_POLICY = 'owner-accepted-dates-tiktok-1.20.2-timing-2026-12-11'
 DATES_TIKTOK_APP_DIGEST = '657e63817bf48cd059cf2090af84c41a4474c9a25210af1ca7471cd95999c1c1'
 DATES_TIKTOK_GENERATED_INFO_DIGEST = 'b616350a6ecc3d75fe89193626656142a591152fe9be69ec4999e7eefca5d6fe'
+# 1.20.3 own-photo fix (a76), owner's bug report; same owner OK as 1.20.1 (2026-12-11).
+OWN_PHOTO_POLICY = 'owner-accepted-own-photo-1.20.3-timing-2026-12-11'
+OWN_PHOTO_APP_DIGEST = '3cd9bb0917fb9e1ad8a5eed5f5ac064b495150e9fe06cc4ce9a5b5614edfca3c'
+OWN_PHOTO_GENERATED_INFO_DIGEST = '9e830ff662b2c03daa137e771336cfa09f0921b38015d119ea5b1fa57cf78e5f'
 # Exactly one policy per marketing version; any other version keeps the default no-red rule.
 OWNER_TIMING = {
     '1.19.9': {'policy': GLASS_POLICY, 'app': GLASS_APP_DIGEST, 'info': GLASS_GENERATED_INFO_DIGEST},
@@ -40,6 +44,7 @@ OWNER_TIMING = {
     '1.20.0': {'policy': COMBINED_GLASS_POLICY, 'app': COMBINED_GLASS_APP_DIGEST, 'info': COMBINED_GLASS_GENERATED_INFO_DIGEST},
     '1.20.1': {'policy': CHAT_POLISH_POLICY, 'app': CHAT_POLISH_APP_DIGEST, 'info': CHAT_POLISH_GENERATED_INFO_DIGEST},
     '1.20.2': {'policy': DATES_TIKTOK_POLICY, 'app': DATES_TIKTOK_APP_DIGEST, 'info': DATES_TIKTOK_GENERATED_INFO_DIGEST},
+    '1.20.3': {'policy': OWN_PHOTO_POLICY, 'app': OWN_PHOTO_APP_DIGEST, 'info': OWN_PHOTO_GENERATED_INFO_DIGEST},
 }
 TIMING_CHECK = 'no scripted-scroll frame gap > 50ms'
 BASE_FILES = 'build-userscripts.py presence.js snap-clean.js gifs-find.js userscripts-adapter.js background.js glass.css mobile.css glass.js gifs-show.js gif-picker.js gif-anim.js'.split()

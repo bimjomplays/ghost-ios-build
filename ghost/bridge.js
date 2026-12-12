@@ -771,6 +771,98 @@
     return n + "." + (h >>> 0).toString(36);
   }
 
+  // Your own sends, across page loads (a76: a photo the owner sent in a group showed a different photo). Snapchat Web
+  // keeps every file you send in a page-wide list numbered 1, 2, 3, ... (module 28142: `function s(e){return r++,
+  // i[r]=e,{id:o(r.toString())}}`, read back with parseInt). A sent photo is only a number ("localMediaReferences")
+  // until its upload: the upload step (main.js `Ui.uploadMedia`, `Di(r)` -> that list) reads the file by its number,
+  // encrypts and uploads whatever it finds there. The messaging core keeps unsent messages on disk (IDBFS), but the
+  // list and its counter start again at 1 with every page load, and Ghost's page is reloaded whenever iOS ends its web
+  // process. So a send that was cut off and resumed after a reload asked for file "1" and got the first file sent
+  // in the NEW page: a different photo, uploaded as yours (and shown that way by Ghost and the real app). Snapchat's
+  // own UI shows an unsent message the same way (`D(e,t)` -> `{localCacheKey}`).
+  // Ghost keeps the numbers unique on this device: before each send it notes how far the counter got
+  // (localStorage), and a new page first fills every number an earlier page used with a placeholder that refuses to
+  // be read, so a resumed send fails ("Not delivered"/Loading) instead of sending or showing another photo.
+  const LOCAL_MEDIA_KEY = "ghost.localMediaHigh", LOCAL_MEDIA_FLOOR = 64, LOCAL_MEDIA_RESERVE = 4;
+  let localMediaReg, localMediaPrimed = false, staleReads = 0;
+  const staleData = { size: 0, type: "", arrayBuffer() { return Promise.reject(new Error("Ghost: this file belonged to an earlier page; not reading another one in its place")); } };
+  const stalePlaceholder = {
+    type: "Unknown", hasAudio: false,
+    get data() {
+      // privacy: no ids, names or bytes, only that it happened (phone trail)
+      if (staleReads++ < 5) trail("local-media", "an unsent photo/video from an earlier page asked for its file: refused (it would have been a different one)", "error");
+      return staleData;
+    },
+  };
+  function localMediaRegistry() {
+    if (localMediaReg !== undefined) return localMediaReg;
+    const factories = webpackRequire && webpackRequire.m;
+    if (!factories) return null; // not ready yet: look again next time
+    localMediaReg = null;
+    safe("local-media-registry", () => {
+      const isRegister = (src) => /\+\+,\w+\[\w+\]=\w+,\{id:/.test(src);
+      for (const id of Object.keys(factories)) {
+        const src = String(factories[id]);
+        if (src.length > 3000 || !/parseInt\(\w+,10\)/.test(src) || !isRegister(src)) continue;
+        const exp = webpackRequire(id);
+        let register = null, lookup = null;
+        for (const k of Object.keys(exp)) {
+          const fn = safe("local-media-export", () => exp[k], null);
+          if (typeof fn !== "function") continue;
+          const fsrc = String(fn);
+          if (isRegister(fsrc)) register = fn;
+          else if (/parseInt\(\w+,10\)/.test(fsrc) && !/\.id\)/.test(fsrc)) lookup = fn;
+        }
+        if (!register || !lookup) continue;
+        // prove it IS that list before relying on it: what we put in must come back under the number it gave
+        const got = register(stalePlaceholder), slot = got && got.id ? new TextDecoder().decode(got.id) : "";
+        if (!/^\d+$/.test(slot) || lookup(slot) !== stalePlaceholder) continue;
+        localMediaReg = { register, lookup, last: Number(slot) };
+        trail("local-media", "own-sends list found in module " + id);
+        return;
+      }
+      trail("local-media", "own-sends list not found", "error");
+    });
+    return localMediaReg;
+  }
+  // takes the next number (with a placeholder in it) and returns it
+  function takeLocalSlot(reg) {
+    const got = reg.register(stalePlaceholder);
+    return (reg.last = Number(new TextDecoder().decode(got.id)));
+  }
+  function guardLocalMedia(beforeSend) {
+    safe("local-media-guard", () => {
+      const reg = localMediaRegistry();
+      if (!reg) return;
+      let stored = 0;
+      try { stored = Number(localStorage.getItem(LOCAL_MEDIA_KEY)) || 0; } catch (_) {}
+      if (!localMediaPrimed) {
+        localMediaPrimed = true;
+        const target = Math.min(Math.max(stored, LOCAL_MEDIA_FLOOR), 1000000), from = reg.last;
+        while (reg.last < target) takeLocalSlot(reg);
+        trail("local-media", "numbers 1-" + reg.last + " kept for earlier pages (" + (reg.last - from) + " placeholders)");
+      }
+      if (!beforeSend) return;
+      // this send's file(s) will get the next numbers: remember them for the next page
+      const high = takeLocalSlot(reg) + LOCAL_MEDIA_RESERVE;
+      if (high > stored) { try { localStorage.setItem(LOCAL_MEDIA_KEY, String(high)); } catch (_) {} }
+    });
+  }
+  // Privacy-preserving shape of your own media messages (a76): state, how many server/local references and whether
+  // the server one has its content object yet - never ids, keys or bytes. One line per new shape, so a phone trail
+  // shows how your own photos arrive (local copy, server copy) if a wrong one is ever reported again.
+  const ownShapes = new Set();
+  let mediaRefChanges = 0;
+  function noteOwnShape(raw) {
+    const mc = raw.messageContent || {};
+    const rm = (mc.remoteMediaReferences || []).reduce((n, r) => n + ((r && r.mediaReferences) || []).length, 0);
+    const co = (mc.remoteMediaReferences || []).every((r) => ((r && r.mediaReferences) || []).every((x) => x && x.contentObject && x.contentObject.length));
+    const shape = "state " + raw.state + ", server refs " + rm + (rm ? (co ? " with content" : " WITHOUT content") : "") + ", local refs " + ((mc.localMediaReferences || raw.localMediaReferences || []).length);
+    if (ownShapes.has(shape) || ownShapes.size > 20) return;
+    ownShapes.add(shape);
+    trail("own-media", shape);
+  }
+
   // Mirrors Snapchat's own snapdoc -> mediaInfos builder (module search "snapdoc_media_missing_list_id"): for each
   // playback layer, match its mediaId.mediaListId against this message's remoteMediaReferences entry (by listId,
   // else the first available - same fallback the bundle uses), pairing it with the layer's own encryptionInfo/
@@ -1828,6 +1920,7 @@
   }
 
   function onStoreFound() {
+    guardLocalMedia(false); // before anything can be sent from this page (a76)
     let lastLoggedIn = loggedIn();
     unsubscribeStore = safe("subscribe", () => store.subscribe(() => {
       const now = loggedIn();
@@ -2235,6 +2328,7 @@
       // Snapchat's composer: `await sendMediaMessage([conversationId], files)` - a plain ARRAY of conversation ids
       // (main.js, search "message_composer_file_sent_count"). It wraps that as {conversations: ...} itself; passing
       // the wrapped object (as before 2026-09-27) made every photo/GIF send fail.
+      guardLocalMedia(true);
       await m.sendMediaMessage([convIdObj(conversationId)], [file]);
       return {};
     },
@@ -2243,6 +2337,7 @@
       requireStore();
       const m = messaging();
       if (typeof m.sendSnap !== "function") throw new Error("sendSnap action missing");
+      guardLocalMedia(true);
       // Exactly what Snapchat's own camera hands sendSnap (main.js):
       //  - the snap: getSnapToSend() (search 'Not ready to send a snap yet') = {media: Blob, dimensions: {width, height},
       //    mediaType: "Image"|"Video", hasAudio, loopPlayback[, videoCodec, overlayMedia]}  (MediaType values are strings)
@@ -2564,6 +2659,7 @@
       requireStore();
       const m = messaging();
       if (typeof m.sendVoiceNote !== "function") throw new Error("voice notes aren't available");
+      guardLocalMedia(true);
       const file = blob instanceof File ? blob : new File([blob], "voice.m4a", { type: blob.type || "audio/mp4" });
       let secs = Number(durationMs) > 0 ? Number(durationMs) / 1000 : 0;
       if (!secs) {
@@ -2988,17 +3084,29 @@
       return { ok: false, reason: "session timeout" };
     },
 
-    async loadMedia(conversationId, messageId) {
+    // opts (ui.js, a76): {mediaRef, retained} of the message the bubble shows. The archive copy is only for a retained
+    // (deleted) message, and a live message whose media changed since then (another message under that id, or its
+    // reference arriving) answers nothing: the bubble waits for the new one instead of showing other bytes.
+    // Without opts (older callers) it behaves as before.
+    async loadMedia(conversationId, messageId, opts) {
       requireStore();
-      if (archive && archive.enabled) {
+      const checked = opts && typeof opts === "object";
+      if (archive && archive.enabled && (!checked || opts.retained)) {
         const items = await archive.getMedia(conversationId, messageId).catch(() => []);
         if (items.length) return { media: items.map((m) => ({ type: m.type, width: m.width, height: m.height,
           durationSec: m.durationSec, url: URL.createObjectURL(m.blob),
           overlay: m.overlayBlob ? URL.createObjectURL(m.overlayBlob) : undefined })) };
       }
       const entry = conversationEntry(conversationId);
+      if (checked && opts.retained) return { media: [] };
       const raw = entry && entry.messages && findRaw(entry.messages, messageId);
       if (!raw) throw new Error("message not loaded locally, open the conversation first");
+      if (checked && (opts.mediaRef || undefined) !== mediaRefOf(raw.messageContent)) {
+        // privacy: whether it changed, never the fingerprints themselves
+        if (mediaRefChanges++ < 5) trail("media-ref", "media of a message changed while its photo was being asked for; not shown, the new one is asked for instead");
+        return { media: [], changed: true };
+      }
+      if (meId() && idOf(raw.senderId) === meId()) safe("own-media-shape", () => noteOwnShape(raw));
       return resolveChatMedia(raw);
     },
 
