@@ -9,6 +9,12 @@
 //   - If a build ships several versions at once (e.g. 1.15.0 inside 1.16.0), put the bullets of all of them
 //     in the newest entry.
 window.GHOST_WHATS_NEW = {
+  "1.20.3": {
+    items: [
+      { t: "A photo you send always shows as that photo in Ghost. Before, it could sometimes show a different photo you'd sent." },
+      { t: "If Ghost restarts while a photo is sending, it never sends a different photo in its place. If a photo didn't go through, send it again." },
+    ],
+  },
   "1.20.2": {
     items: [
       { t: "Dates in chats look like iMessage: small grey text such as \"Today 9:41 AM\" where a new day starts." },
